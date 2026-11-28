@@ -1,4 +1,6 @@
 {
+"minimumReleaseAge": "7 days",
+"internalChecksFilter": "strict",
 "$schema": "https://docs.renovatebot.com/renovate-schema.json",  
 "extends": [
     "config:base",
@@ -7,6 +9,11 @@
   ],
   "statusCheckVerify": true,
   "packageRules": [
+    {
+        "description": "Our own packages release on our schedule, so they do not wait",
+        "matchPackageNames": ["/^@xapp\\//", "/^stentor(-|$)/"],
+        "minimumReleaseAge": "0 days"
+    },
     {
       "depTypeList": ["devDependencies"],
       "updateTypes": ["minor"],
