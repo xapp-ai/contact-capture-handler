@@ -1,3 +1,10 @@
+# [2.17.0](https://github.com/xapp-ai/contact-capture-handler/compare/v2.16.0...v2.17.0) (2026-12-01)
+
+
+### Features
+
+* pass requireSelection through to the ADDRESS form field ([#769](https://github.com/xapp-ai/contact-capture-handler/issues/769)) ([b8c8f05](https://github.com/xapp-ai/contact-capture-handler/commit/b8c8f0517ae4314787fff70db8f88287df669b95)), closes [XappMedia/stentor-api#6496](https://github.com/XappMedia/stentor-api/issues/6496)
+
 # [2.16.0](https://github.com/xapp-ai/contact-capture-handler/compare/v2.15.0...v2.16.0) (2026-11-12)
 
 
