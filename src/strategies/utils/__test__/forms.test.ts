@@ -496,6 +496,53 @@ describe(`#${getFormResponse.name}()`, () => {
                 }
             });
         });
+        describe("when address field sets requireSelection", () => {
+            const addressFieldFor = (requireSelection?: boolean): FormFieldTextAddressInput | undefined => {
+                const captureData: ContactCaptureBlueprint = {
+                    ...SIMPLE_BLUEPRINT,
+                    data: [
+                        ...SIMPLE_BLUEPRINT.data.filter((d) => d.slotName !== "address"),
+                        {
+                            questionContentKey: "address",
+                            slotName: "address",
+                            type: "ADDRESS" as const,
+                            active: true,
+                            ...(requireSelection === undefined ? {} : { requireSelection }),
+                        },
+                    ],
+                };
+                const response = getFormResponse({ enablePreferredTime: true, capture: captureData }, {});
+                const form = response?.displays?.[0];
+                if (!isMultistepForm(form)) {
+                    return undefined;
+                }
+                for (const step of form.steps) {
+                    const found = step.fields.find((f) => f.name === "address");
+                    if (found) {
+                        return found as FormFieldTextAddressInput;
+                    }
+                }
+                return undefined;
+            };
+
+            it("passes requireSelection true to the form field", () => {
+                const addressField = addressFieldFor(true);
+                expect(addressField).to.exist;
+                expect(addressField?.requireSelection).to.be.true;
+            });
+
+            it("passes requireSelection false to the form field", () => {
+                const addressField = addressFieldFor(false);
+                expect(addressField).to.exist;
+                expect(addressField?.requireSelection).to.be.false;
+            });
+
+            it("leaves requireSelection unset when the data field does not set it", () => {
+                const addressField = addressFieldFor(undefined);
+                expect(addressField).to.exist;
+                expect(addressField).to.not.have.property("requireSelection");
+            });
+        });
     });
     describe("when passed enableFormScheduling", () => {
         it("returns a fallback form when no custom form is provided", () => {
