@@ -16,13 +16,15 @@ import {
     ErrorService,
     IntentRequest,
     KnowledgeBaseResult,
+    SessionEndedRequest,
 } from "stentor-models";
-import { IntentRequestBuilder } from "stentor-request";
+import { IntentRequestBuilder, SessionEndedRequestBuilder } from "stentor-request";
 import { ResponseBuilder } from "stentor-response";
 import { ContextBuilder } from "stentor-context";
 
 import { ContactCaptureHandler } from "../handler";
 import {
+    CONTACT_CAPTURE_ABANDONED,
     CONTACT_CAPTURE_CURRENT_DATA,
     CONTACT_CAPTURE_LIST,
     CONTACT_CAPTURE_SENT,
@@ -1991,5 +1993,56 @@ describe(`${ContactCaptureHandler.name}`, () => {
                 });
             });
         });
+    });
+});
+
+describe(`${ContactCaptureHandler.name} when the visitor closes the form`, () => {
+    const sandbox = sinon.createSandbox();
+    let closeRequest: SessionEndedRequest;
+    let closeContext: Context;
+
+    beforeEach(() => {
+        closeRequest = new SessionEndedRequestBuilder().build();
+        closeContext = new ContextBuilder()
+            .withResponse(new ResponseBuilder({ device: closeRequest.device }))
+            .withSessionData({
+                id: "foo",
+                data: { [CONTACT_CAPTURE_SLOTS]: { first_name: { name: "first_name", value: "Bob" } } },
+            })
+            .build();
+    });
+    afterEach(() => {
+        sandbox.restore();
+    });
+
+    it("alerts the CRM service's alerter with the partial lead", async () => {
+        const alerter = sandbox.stub();
+        closeContext.services.crmService = Object.assign(new MockCRM(), { alerter });
+
+        await new ContactCaptureHandler(props).handleRequest(closeRequest, closeContext);
+
+        expect(alerter).to.have.been.calledOnce;
+        expect(alerter.getCall(0).args[0]).to.be.a("string").and.to.include("Bob");
+        expect(closeContext.session.get(CONTACT_CAPTURE_ABANDONED)).to.be.true;
+    });
+    it("marks the lead abandoned when the CRM service has no alerter", async () => {
+        closeContext.services.crmService = new MockCRM();
+
+        await new ContactCaptureHandler(props).handleRequest(closeRequest, closeContext);
+
+        expect(closeContext.session.get(CONTACT_CAPTURE_ABANDONED)).to.be.true;
+    });
+    it("does not alert when nothing was captured yet", async () => {
+        const alerter = sandbox.stub();
+        closeContext = new ContextBuilder()
+            .withResponse(new ResponseBuilder({ device: closeRequest.device }))
+            .withSessionData({ id: "foo", data: { [CONTACT_CAPTURE_SLOTS]: {} } })
+            .build();
+        closeContext.services.crmService = Object.assign(new MockCRM(), { alerter });
+
+        await new ContactCaptureHandler(props).handleRequest(closeRequest, closeContext);
+
+        expect(alerter).not.to.have.been.called;
+        expect(closeContext.session.get(CONTACT_CAPTURE_ABANDONED)).to.be.true;
     });
 });
