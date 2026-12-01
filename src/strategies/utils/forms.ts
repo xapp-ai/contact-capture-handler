@@ -512,6 +512,9 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 } else if (data.capture?.addressAutocompleteParams) {
                     addressField.mapsUrlQueryParams = data.capture.addressAutocompleteParams;
                 }
+                if (typeof dataField.requireSelection === "boolean") {
+                    addressField.requireSelection = dataField.requireSelection;
+                }
                 CONTACT_FIELDS.push(addressField);
             } else if (dataField.slotName === "message" || dataField.type === "MESSAGE") {
                 if (typeof dataField.required === "boolean") {

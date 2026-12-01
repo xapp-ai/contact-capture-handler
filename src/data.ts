@@ -257,6 +257,11 @@ export interface DataDescriptorBase {
      * This will override the capture-level addressAutocompleteParams for this specific field.
      */
     mapsUrlQueryParams?: AddressAutocompleteParameters;
+    /**
+     * For address fields: when true, the form only accepts an address picked from the
+     * autocomplete suggestions; free-text entry is not allowed. Defaults to free text.
+     */
+    requireSelection?: boolean;
 }
 
 export interface DataDescriptorRuntime extends DataDescriptorBase {
