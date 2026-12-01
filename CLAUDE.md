@@ -70,7 +70,7 @@ The project uses the Stentor framework ecosystem:
 ## CI/CD
 
 GitHub Actions workflows:
-- **ci.yml**: Runs on non-main branches - lint, test, build on Node 18.x and 20.x
+- **ci.yml**: Runs on non-main branches - lint, test, build on Node 20.x and 22.x (the floor is Node ^20.19 or >=22.12: sanitize-html 2.18 pulls in ESM-only htmlparser2 12, which needs `require(esm)`)
 - **publish.yml**: Handles semantic release and npm publishing
 - **codeql.yml**: Security analysis
 
