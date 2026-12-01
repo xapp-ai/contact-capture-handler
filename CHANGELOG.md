@@ -1,3 +1,20 @@
+# [3.0.0](https://github.com/xapp-ai/contact-capture-handler/compare/v2.17.0...v3.0.0) (2026-12-01)
+
+
+* build!: take sanitize-html 2.18.2 and drop Node 18 ([#773](https://github.com/xapp-ai/contact-capture-handler/issues/773)) ([844fcf1](https://github.com/xapp-ai/contact-capture-handler/commit/844fcf1cf7544f2c12e801dc72c4d2ba44628d64)), closes [#763](https://github.com/xapp-ai/contact-capture-handler/issues/763)
+
+
+### BREAKING CHANGES
+
+* Node 18 support is dropped. engines.node is now
+"^20.19.0 || >=22.12.0".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* docs: record the supported Node range and that narrowing it is a major
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [2.17.0](https://github.com/xapp-ai/contact-capture-handler/compare/v2.16.0...v2.17.0) (2026-12-01)
 
 
