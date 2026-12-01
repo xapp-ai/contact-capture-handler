@@ -70,8 +70,10 @@ The project uses the Stentor framework ecosystem:
 ## CI/CD
 
 GitHub Actions workflows:
-- **ci.yml**: Runs on non-main branches - lint, test, build on Node 18.x and 20.x
+- **ci.yml**: Runs on non-main branches - lint, test, build on Node 20.x and 22.x (the floor is Node ^20.19 or >=22.12: sanitize-html 2.18 pulls in ESM-only htmlparser2 12, which needs `require(esm)`)
 - **publish.yml**: Handles semantic release and npm publishing
 - **codeql.yml**: Security analysis
 
 Uses semantic-release for automated versioning and changelog generation.
+
+**Supported Node:** `^20.19.0 || >=22.12.0` (`engines.node`). Dropping Node 18 and 20.0–20.18 was released as a major version (`BREAKING CHANGE:` footer), because narrowing `engines` breaks consumers on those versions. Any future narrowing of `engines` must also ship as a major.
