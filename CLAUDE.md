@@ -75,3 +75,5 @@ GitHub Actions workflows:
 - **codeql.yml**: Security analysis
 
 Uses semantic-release for automated versioning and changelog generation.
+
+**Supported Node:** `^20.19.0 || >=22.12.0` (`engines.node`). Dropping Node 18 and 20.0–20.18 was released as a major version (`BREAKING CHANGE:` footer), because narrowing `engines` breaks consumers on those versions. Any future narrowing of `engines` must also ship as a major.
