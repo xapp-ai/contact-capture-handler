@@ -480,7 +480,9 @@ export class ContactCaptureHandler extends QuestionAnsweringHandler<Content, Con
             const savedLeadMessage = requestSlotsToString(slots);
 
             if (savedLeadMessage && savedLeadMessage.trim().length > 0) {
-                const crmAlerter = (context.services.crmService as any).alerter;
+                // `alerter` is an optional extra some CRM services carry; CrmService doesn't declare it.
+                const crmAlerter = (context.services.crmService as CrmService & { alerter?: (message: string) => void })
+                    .alerter;
 
                 if (crmAlerter) {
                     crmAlerter(savedLeadMessage);
