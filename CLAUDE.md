@@ -41,7 +41,6 @@ This is the Contact Capture Handler for the Stentor conversational AI framework.
 
 4. **Services** (`src/services/`)
    - `PlacesService`: Google Places API integration for address autocomplete
-   - `GenerativeAIService`: AI-powered response generation
 
 5. **Constants** (`src/constants.ts`)
    - Session variable prefixes: `ContactCapture*`
