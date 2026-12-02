@@ -103,6 +103,15 @@ export interface ContactCaptureData extends QuestionAnsweringData, Pick<FormResp
      */
     availabilitySettings?: CrmServiceAvailabilitySettings;
     /**
+     * The app takes its booking availability from the Availability API engine (stentor-api#6961).
+     *
+     * Set by stentor-api from a per-app switch, off by default. When on, CRMService.getAvailability()
+     * answers for every date from today to `range.end`, with each open date's arrival windows as
+     * timeSlots and each closed date unavailable, so the form widget is told to apply no busy-day
+     * rules of its own and to take its days, windows and horizon from this answer.
+     */
+    availabilityFromEngine?: boolean;
+    /**
      * Hands the visitor off to a third-party booking widget after the lead is captured
      * (form-widget channel only). The partner widget performs its own booking submission
      * into the partner's system; we do NOT deliver the lead to the partner and make no

@@ -1088,6 +1088,154 @@ describe(`${FormResponseStrategy.name}`, () => {
     });
 
     // #749: a lead taken after hours gets the next business day's morning held back.
+    // stentor-api#6961: for an app on the Availability API engine, the CRM service's answer covers
+    // every date from today to the horizon, and the widget takes days, windows and the horizon
+    // from it instead of applying its own busy-day defaults.
+    describe("Availability API engine on the BusyDays context", () => {
+        // 13:00Z-17:00Z on Dec 3 is 08:00-12:00 in New York; Dec 4 is closed.
+        const engineAvailability = {
+            range: {
+                start: { date: "2026-12-03", tz: "America/New_York" },
+                end: { date: "2026-12-04", tz: "America/New_York" },
+            },
+            unavailabilities: [
+                {
+                    date: { date: "2026-12-03" },
+                    available: true,
+                    timeSlots: [
+                        {
+                            range: {
+                                start: { date: "2026-12-03", time: "08:00:00", tz: "-05:00" },
+                                end: { date: "2026-12-03", time: "12:00:00", tz: "-05:00" },
+                            },
+                            available: true,
+                        },
+                    ],
+                },
+                { date: { date: "2026-12-04" }, available: false, timeSlots: [] as unknown[] },
+            ],
+        };
+        const SETTINGS = { timezone: "America/New_York" };
+
+        let crmService: { getAvailability: sinon.SinonStub };
+
+        const buildHandler = (extra: Record<string, unknown> = {}): ContactCaptureHandler =>
+            new ContactCaptureHandler({
+                ...PROPS_WITHOUT_CAPTURE,
+                data: { ...PROPS_WITHOUT_CAPTURE.data, ...extra } as unknown as ContactCaptureData,
+            });
+
+        const buildContext = (): Context => {
+            const c = new ContextBuilder().withSessionData({ id: "engine-session", data: {} }).build();
+            (c.services as { crmService?: Partial<CrmService> }).crmService = crmService as never;
+            return c;
+        };
+
+        const busyDaysParameters = (response: Response): Record<string, unknown> => {
+            const active = response.context?.active?.find((a) => a.name === "BusyDays");
+            return active?.parameters as Record<string, unknown>;
+        };
+
+        beforeEach(() => {
+            request = new IntentRequestBuilder().withSlots({}).withIntentId(PROPS_WITHOUT_CAPTURE.intentId).build();
+            request.isNewSession = true;
+            crmService = { getAvailability: sinon.stub().resolves(engineAvailability) };
+        });
+
+        it("marks the source, the horizon and every date's windows for a chips form", async () => {
+            handler = buildHandler({ availabilityFromEngine: true, availabilitySettings: SETTINGS });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response)).to.deep.equal({
+                busyDays: "2026-12-04",
+                offeringsByDate: {
+                    "2026-12-03": [{ start: "08:00", end: "12:00" }],
+                    "2026-12-04": [],
+                },
+                availabilitySource: "engine",
+                availableUntil: "2026-12-04",
+            });
+        });
+
+        it("uses the schedule's timezone for a DATETIME form", async () => {
+            handler = buildHandler({
+                availabilityFromEngine: true,
+                availabilitySettings: SETTINGS,
+                preferredTimeSchedule: { timezone: "America/Chicago", days: {} },
+            });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response).offeringsByDate).to.deep.equal({
+                "2026-12-03": [{ start: "07:00", end: "11:00" }],
+                "2026-12-04": [],
+            });
+            expect(busyDaysParameters(response).availabilitySource).to.equal("engine");
+        });
+
+        it("sends no offerings without a timezone, but still the source and horizon", async () => {
+            handler = buildHandler({ availabilityFromEngine: true });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response)).to.deep.equal({
+                busyDays: "2026-12-04",
+                availabilitySource: "engine",
+                availableUntil: "2026-12-04",
+            });
+        });
+
+        it("leaves the context as it was when the switch is off", async () => {
+            handler = buildHandler({ availabilitySettings: SETTINGS });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response)).to.deep.equal({ busyDays: "2026-12-04" });
+        });
+
+        it("does not claim the engine when the answer has no horizon (the engine did not answer)", async () => {
+            crmService.getAvailability.resolves({
+                range: { start: null, end: null },
+                unavailabilities: [{ date: { date: "2026-12-04" }, available: false }],
+            });
+            handler = buildHandler({ availabilityFromEngine: true, availabilitySettings: SETTINGS });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response)).to.deep.equal({ busyDays: "2026-12-04" });
+        });
+
+        it("does not claim the engine when the horizon is not a date", async () => {
+            crmService.getAvailability.resolves({
+                ...engineAvailability,
+                range: { start: { date: "2026-12-03" }, end: { date: "next week" } },
+            });
+            handler = buildHandler({ availabilityFromEngine: true, availabilitySettings: SETTINGS });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response)).to.not.have.property("availabilitySource");
+            expect(busyDaysParameters(response)).to.not.have.property("availableUntil");
+        });
+
+        it("sends no BusyDays context when getAvailability fails", async () => {
+            crmService.getAvailability.rejects(new Error("boom"));
+            handler = buildHandler({ availabilityFromEngine: true, availabilitySettings: SETTINGS });
+            context = buildContext();
+
+            const response = await new FormResponseStrategy().getResponse(handler, request, context);
+
+            expect(busyDaysParameters(response)).to.equal(undefined);
+        });
+    });
+
     describe("nextBusinessDayBlock on the BusyDays context", () => {
         const AFTER_HOURS_SETTINGS = {
             timezone: "America/Chicago",

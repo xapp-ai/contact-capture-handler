@@ -164,12 +164,15 @@ function formatBusyDays(busyDays: CrmServiceAvailability): string {
 function liveScheduling(
     availability: CrmServiceAvailability,
     schedule: TimeSlotSchedule | undefined,
+    engineTimezone?: string,
 ): { offeringsByDate?: OfferingsByDate; schedulingDisabled?: boolean } {
     const parameters: { offeringsByDate?: OfferingsByDate; schedulingDisabled?: boolean } = {};
 
     if (hasTimeSlots(availability)) {
-        if (schedule?.timezone) {
-            parameters.offeringsByDate = buildOfferingsByDate(availability, schedule.timezone);
+        // The engine's windows also drive a chips form's time choices, in the business's timezone.
+        const timezone = schedule?.timezone || engineTimezone;
+        if (timezone) {
+            parameters.offeringsByDate = buildOfferingsByDate(availability, timezone);
         } else {
             log().debug("CRM returned live time slots but the form uses chips; ignoring them");
         }
@@ -180,6 +183,17 @@ function liveScheduling(
     }
 
     return parameters;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The last date an Availability API engine answer covers, or undefined when the answer is not
+ * one: the switch is off, or the CRM service fell back to an answer with no horizon.
+ */
+function engineHorizon(availability: CrmServiceAvailability | undefined, engine: boolean): string | undefined {
+    const end = availability?.range?.end?.date;
+    return engine && typeof end === "string" && ISO_DATE.test(end) ? end : undefined;
 }
 
 export class FormResponseStrategy implements ResponseStrategy {
@@ -231,6 +245,7 @@ export class FormResponseStrategy implements ResponseStrategy {
                 context.session,
                 handler.data?.availabilitySettings,
                 handler.data?.preferredTimeSchedule,
+                handler.data?.availabilityFromEngine === true,
             );
 
             return response;
@@ -297,6 +312,7 @@ export class FormResponseStrategy implements ResponseStrategy {
                     context.session,
                     handler.data?.availabilitySettings,
                     handler.data?.preferredTimeSchedule,
+                    handler.data?.availabilityFromEngine === true,
                 );
                 return response;
             }
@@ -310,6 +326,7 @@ export class FormResponseStrategy implements ResponseStrategy {
                     context.session,
                     handler.data?.availabilitySettings,
                     handler.data?.preferredTimeSchedule,
+                    handler.data?.availabilityFromEngine === true,
                 );
                 return response;
             }
@@ -502,6 +519,7 @@ export class FormResponseStrategy implements ResponseStrategy {
             context.session,
             handler.data?.availabilitySettings,
             handler.data?.preferredTimeSchedule,
+            handler.data?.availabilityFromEngine === true,
         );
         return response;
     }
@@ -512,6 +530,7 @@ export class FormResponseStrategy implements ResponseStrategy {
         session: SessionStore,
         settings?: CrmServiceAvailabilitySettings,
         schedule?: TimeSlotSchedule,
+        engine = false,
     ): Promise<Response> {
         const leadDataList: CaptureRuntimeData = session.get(Constants.CONTACT_CAPTURE_LIST);
 
@@ -626,6 +645,8 @@ export class FormResponseStrategy implements ResponseStrategy {
         const block = nextBusinessDayBlock(new Date(), settings?.defaultBusyDays, settings?.timezone);
 
         // Skip busyDays when undefined — formatBusyDays would dereference it.
+        const availableUntil = engineHorizon(busyDays, engine);
+
         if (busyDays || block) {
             response.context = {
                 active: [
@@ -637,8 +658,11 @@ export class FormResponseStrategy implements ResponseStrategy {
                         parameters: {
                             ...(busyDays && {
                                 busyDays: formatBusyDays(busyDays),
-                                ...liveScheduling(busyDays, schedule),
+                                ...liveScheduling(busyDays, schedule, availableUntil && settings?.timezone),
                             }),
+                            // The answer covers every date to the horizon: the widget applies no
+                            // busy-day rules of its own (stentor-api#6961).
+                            ...(availableUntil && { availabilitySource: "engine", availableUntil }),
                             ...(block && { nextBusinessDayBlock: block }),
                         } as unknown as { [key: string]: string },
                     },
