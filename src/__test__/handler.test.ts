@@ -330,6 +330,63 @@ describe(`${ContactCaptureHandler.name}`, () => {
                 expect((crmService.send as sinon.SinonSpy).firstCall.args[1]).to.deep.equal({ ga4OptOut: true });
             });
 
+            it("marks a booking-page test submission with xaTest so the lead is saved as a test", () => {
+                const request = new IntentRequestBuilder().withAttributes({ xaTest: true }).build();
+
+                const crmService = new MockCRM();
+                sandbox.spy(crmService, "send");
+
+                ContactCaptureHandler.sendLead({}, {}, { data: [] }, [], crmService, request, new MockErrorService());
+
+                expect((crmService.send as sinon.SinonSpy).firstCall.args[1]).to.deep.equal({ xaTest: true });
+            });
+
+            it("accepts the xaTest flag as the string true", () => {
+                const request = new IntentRequestBuilder().withAttributes({ xaTest: "true" }).build();
+
+                const crmService = new MockCRM();
+                sandbox.spy(crmService, "send");
+
+                ContactCaptureHandler.sendLead({}, {}, { data: [] }, [], crmService, request, new MockErrorService());
+
+                expect((crmService.send as sinon.SinonSpy).firstCall.args[1]).to.deep.equal({ xaTest: true });
+            });
+
+            it("adds no xaTest when the flag is anything but true", () => {
+                for (const xaTest of [false, "false", 1, "1", "yes", { value: true }]) {
+                    const request = new IntentRequestBuilder().withAttributes({ xaTest, other: "x" }).build();
+
+                    const crmService = new MockCRM();
+                    sandbox.spy(crmService, "send");
+
+                    ContactCaptureHandler.sendLead(
+                        {},
+                        {},
+                        { data: [] },
+                        [],
+                        crmService,
+                        request,
+                        new MockErrorService(),
+                    );
+
+                    expect((crmService.send as sinon.SinonSpy).firstCall.args[1]).to.deep.equal({});
+                    sandbox.restore();
+                }
+            });
+
+            it("adds no xaTest when the request has no flag", () => {
+                const request = new IntentRequestBuilder()
+                    .withAttributes({ currentUrl: "https://book.xapp.ai/?key=k" })
+                    .build();
+
+                const crmService = new MockCRM();
+                sandbox.spy(crmService, "send");
+
+                ContactCaptureHandler.sendLead({}, {}, { data: [] }, [], crmService, request, new MockErrorService());
+
+                expect((crmService.send as sinon.SinonSpy).firstCall.args[1]).to.not.have.property("xaTest");
+            });
+
             it("drops GA4 session ids that are not a map of strings", () => {
                 const request = new IntentRequestBuilder()
                     .withAttributes({ gaSessionIds: "1700000000", gaClientId: 42 })

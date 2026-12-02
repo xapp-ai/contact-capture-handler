@@ -229,6 +229,13 @@ export class ContactCaptureHandler extends QuestionAnsweringHandler<Content, Con
                     extras.ga4OptOut = true;
                 }
 
+                // The business sending itself a test lead from its booking page (`?xa_test=1`).
+                // The widgets send it as an attribute; stentor-api reads it from the lead's
+                // extras to save the lead as a test and mark its email [TEST].
+                if (request.attributes.xaTest === true || request.attributes.xaTest === "true") {
+                    extras.xaTest = true;
+                }
+
                 // Custom Tracking Parameters (track_*)
                 Object.keys(request.attributes).forEach((key) => {
                     if (key.startsWith("track_")) {
