@@ -19,9 +19,10 @@ When the handler builds its own form (no custom form on the handler data) it sen
 - `progress: "steps"`, so a channel shows "Step 1 of 3" and a progress bar instead of the header's
   default labels. Setting `headerOverrides` switches this to `progress: "labels"` and the labels
   you wrote are shown.
-- The message box with a `title` ("What's going on?" on the booking form, "How can we help?" on
-  the contact-only form) and an example `placeholder`. `messageDescription` becomes the field's
-  `description`; without one, the channel writes its own line on why the message matters.
+- The message box with a `title`: "What's going on?" on the booking form, "How can we help?" on
+  the contact-only form. Only the booking form's message box carries an example `placeholder`.
+  `messageDescription` becomes the field's `description`; without one, the channel writes its own
+  line on why the message matters.
 
 `header`, `labelHeader` and the message `label` are still sent for channels that predate
 `progress` and `description`.
