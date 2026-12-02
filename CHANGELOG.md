@@ -1,3 +1,10 @@
+# [3.1.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.0.1...v3.1.0) (2026-12-02)
+
+
+### Features
+
+* tell the form widget when availability comes from the Availability API engine ([#778](https://github.com/xapp-ai/contact-capture-handler/issues/778)) ([edf4f88](https://github.com/xapp-ai/contact-capture-handler/commit/edf4f88fbc91ce9abb05c63f650aa95294e9e6f6)), closes [stentor-api#6961](https://github.com/stentor-api/issues/6961) [#749](https://github.com/xapp-ai/contact-capture-handler/issues/749)
+
 ## [3.0.1](https://github.com/xapp-ai/contact-capture-handler/compare/v3.0.0...v3.0.1) (2026-12-02)
 
 
