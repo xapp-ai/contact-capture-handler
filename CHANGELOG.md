@@ -1,3 +1,10 @@
+## [3.0.1](https://github.com/xapp-ai/contact-capture-handler/compare/v3.0.0...v3.0.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* carry the booking page's xaTest flag onto the lead ([#777](https://github.com/xapp-ai/contact-capture-handler/issues/777)) ([7d30d46](https://github.com/xapp-ai/contact-capture-handler/commit/7d30d468f4a3dd4d63d41dc860d5b82e1bdb38ef)), closes [#776](https://github.com/xapp-ai/contact-capture-handler/issues/776)
+
 # [3.0.0](https://github.com/xapp-ai/contact-capture-handler/compare/v2.17.0...v3.0.0) (2026-12-01)
 
 
