@@ -1087,7 +1087,6 @@ describe(`${FormResponseStrategy.name}`, () => {
         });
     });
 
-    // #749: a lead taken after hours gets the next business day's morning held back.
     // stentor-api#6961: for an app on the Availability API engine, the CRM service's answer covers
     // every date from today to the horizon, and the widget takes days, windows and the horizon
     // from it instead of applying its own busy-day defaults.
@@ -1236,6 +1235,7 @@ describe(`${FormResponseStrategy.name}`, () => {
         });
     });
 
+    // #749: a lead taken after hours gets the next business day's morning held back.
     describe("nextBusinessDayBlock on the BusyDays context", () => {
         const AFTER_HOURS_SETTINGS = {
             timezone: "America/Chicago",
