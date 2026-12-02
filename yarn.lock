@@ -1851,7 +1851,7 @@ __metadata:
     stentor-context: 1.74.25
     stentor-handler: 1.74.25
     stentor-logger: 1.74.21
-    stentor-models: 1.86.0
+    stentor-models: 1.87.0
     stentor-request: 1.74.21
     stentor-response: 1.74.25
     stentor-service-fetch: 1.74.12
@@ -7283,12 +7283,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-models@npm:1.86.0":
-  version: 1.86.0
-  resolution: "stentor-models@npm:1.86.0"
+"stentor-models@npm:1.87.0":
+  version: 1.87.0
+  resolution: "stentor-models@npm:1.87.0"
   dependencies:
     "@xapp/patterns": 2.0.3
-  checksum: 28b9cfa5f699c6e40b2716a44134b81e6c907f3872479895b3c2d77a6b739801f9678ad168d6c6ae31c2d312f547a45cefa4dd72ebdae54ee72ed09c7bc397be
+  checksum: 98de26baab11e57185471451a71221c41242a7156ea050fb5b520b616a5e8fa8efc920da9365660a570b4313bc484f401d2a9cc2126bf8be03c83128af2d7cdd
   languageName: node
   linkType: hard
 

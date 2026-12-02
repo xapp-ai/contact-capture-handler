@@ -55,7 +55,7 @@
     "stentor-context": "1.74.25",
     "stentor-handler": "1.74.25",
     "stentor-logger": "1.74.21",
-    "stentor-models": "1.86.0",
+    "stentor-models": "1.87.0",
     "stentor-request": "1.74.21",
     "stentor-response": "1.74.25",
     "stentor-service-fetch": "1.74.12",
