@@ -1,3 +1,10 @@
+# [3.2.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.1.0...v3.2.0) (2026-12-02)
+
+
+### Features
+
+* the default form carries the refreshed wording and asks for step progress ([#781](https://github.com/xapp-ai/contact-capture-handler/issues/781)) ([0a0a2ac](https://github.com/xapp-ai/contact-capture-handler/commit/0a0a2ac4ff7e4f044179a9b5773f05d3c98c674d))
+
 # [3.1.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.0.1...v3.1.0) (2026-12-02)
 
 
