@@ -835,6 +835,78 @@ describe(`#${getContactFormFallback.name}()`, () => {
             });
         });
     });
+    describe("the refreshed default form", () => {
+        const messageOf = (form: MultistepForm, stepName: string): FormTextInput =>
+            form.steps.find((step) => step.name === stepName).fields.find((field) => field.name === "message");
+
+        it("asks for the message with a heading and an example, and keeps the label for older widgets", () => {
+            const form = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { enablePreferredTime: true });
+            const message = messageOf(form, "service_request");
+
+            expect(message.title).to.equal("What's going on?");
+            expect(message.placeholder).to.equal("e.g. What's happening, where in the house, and when it started.");
+            // Why it matters is written by the widget, which knows the business's name.
+            expect(message.description).to.equal(undefined);
+            expect(message.label).to.equal("Please provide us with more details about your request");
+        });
+
+        it("uses the business's own message description as the description", () => {
+            const form = getContactFormFallback(
+                { capture: SIMPLE_BLUEPRINT },
+                { enablePreferredTime: true, messageDescription: "Tell us the make and model." },
+            );
+            const message = messageOf(form, "service_request");
+
+            expect(message.title).to.equal("What's going on?");
+            expect(message.description).to.equal("Tell us the make and model.");
+            expect(message.label).to.equal("Tell us the make and model.");
+        });
+
+        it("asks the contact-only form's message the same way", () => {
+            const form = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, {});
+            const message = messageOf(form, "contact_info");
+
+            expect(message.title).to.equal("How can we help?");
+            expect(message.description).to.equal(undefined);
+            expect(message.label).to.equal("Let us know what we can help you with.");
+
+            const described = getContactFormFallback(
+                { capture: SIMPLE_BLUEPRINT },
+                { messageDescription: "Tell us the make and model." },
+            );
+            expect(messageOf(described, "contact_info").description).to.equal("Tell us the make and model.");
+        });
+
+        it("shows the step count and bar in place of the header labels", () => {
+            const booking = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { enablePreferredTime: true });
+            const contact = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, {});
+
+            expect(booking.progress).to.equal("steps");
+            expect(contact.progress).to.equal("steps");
+            // Still sent: a widget that predates the refresh draws its banner from these.
+            expect(booking.header[0].label).to.equal("Request");
+            expect(booking.labelHeader).to.equal(true);
+        });
+
+        it("keeps the header labels a business wrote", () => {
+            const form = getContactFormFallback(
+                { capture: SIMPLE_BLUEPRINT },
+                { enablePreferredTime: true, headerOverrides: ["How can I help?", "", "Meeting Preference"] },
+            );
+
+            expect(form.progress).to.equal("labels");
+            expect(form.header[0].label).to.equal("How can I help?");
+        });
+
+        it("does not treat empty header overrides as the business's labels", () => {
+            const form = getContactFormFallback(
+                { capture: SIMPLE_BLUEPRINT },
+                { enablePreferredTime: true, headerOverrides: ["", ""] },
+            );
+
+            expect(form.progress).to.equal("steps");
+        });
+    });
     describe("when using first_name and last_name instead of full_name", () => {
         it("uses first_name and last_name fields in preferred time form", () => {
             const form = getContactFormFallback(

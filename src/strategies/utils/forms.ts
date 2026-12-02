@@ -287,6 +287,12 @@ export interface FormResponseProps {
     preferredTimeNotification?: string;
 }
 
+/** The heading over the request message, asked the way a person would. */
+export const MESSAGE_TITLE = "What's going on?";
+/** The heading over the message on the contact-only form, which is not always a service request. */
+export const CONTACT_MESSAGE_TITLE = "How can we help?";
+export const MESSAGE_PLACEHOLDER = "e.g. What's happening, where in the house, and when it started.";
+
 /**
  * Get a simple contact us form.
  *
@@ -1046,6 +1052,12 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
     if (props.showFirstPageMessage !== false) {
         firstStepFields.push({
             name: "message",
+            title: MESSAGE_TITLE,
+            // The business's own words on what to write. Without them the description is left to
+            // the channel, which can name the business ("a real person at ... reads this").
+            ...(props.messageDescription && { description: props.messageDescription }),
+            placeholder: MESSAGE_PLACEHOLDER,
+            // Channels that predate title/description draw the label inside the box.
             label: props.messageDescription || "Please provide us with more details about your request",
             rows: 6,
             type: "TEXT",
@@ -1188,6 +1200,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
     // message
     contactOnlyFields.push({
         name: "message",
+        title: CONTACT_MESSAGE_TITLE,
+        ...(props.messageDescription && { description: props.messageDescription }),
         label: props.messageDescription || "Let us know what we can help you with.",
         rows: 3,
         type: "TEXT",
@@ -1283,6 +1297,9 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             },
         ],
         labelHeader: true,
+        // "Step 1 of 3" and a progress bar take the place of the header's default labels
+        // ("Request", "Contact Info"). The header is still sent for older channels.
+        progress: "steps",
         steps: [],
     };
 
@@ -1301,6 +1318,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
         props.headerOverrides.forEach((header, index) => {
             if (contactUsForm.header[index] && !!header) {
                 contactUsForm.header[index].label = header;
+                // Labels the business wrote are kept beside the step count.
+                contactUsForm.progress = "labels";
             }
         });
     }
