@@ -339,18 +339,22 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
     // Use mergedProps instead of props throughout the rest of the function
     props = mergedProps;
 
+    const serviceSelectionTitle = props.serviceSelectionTitle || "What can we help you with?";
+
+    // Each label is the step's heading: the widget draws it beside "Step 1 of 3" (`progress:
+    // "labels"`), and the steps draw no second heading under it.
     const PREFERRED_TIME_HEADER = [
         {
             step: "service_request",
-            label: "Request",
+            label: serviceSelectionTitle,
         },
         {
             step: "contact_info",
-            label: "Contact Info",
+            label: "Contact information",
         },
         {
             step: "preferred_time",
-            label: "Preferred Date",
+            label: "Preferred date",
         },
         {
             step: "confirmation",
@@ -703,6 +707,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
         contactInfoNextLabel = "Next: Review →";
     }
 
+    // Set out on the left, as a list the visitor reads down: a centred column of short lines
+    // did not line up with anything else on the form.
     const confirmationFields: FormField[] = [
         {
             name: "confirmation_card0",
@@ -713,6 +719,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             },
             text: "#{help_type} Request",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_data_and_time_preference",
@@ -724,6 +731,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             },
             text: "Date & Time Preference",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card1_display_date_with_preferred_time",
@@ -731,6 +739,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             condition: "!!dateTime && preferred_time?.length > 0",
             text: "#{dateTime}, #{preferred_time}",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card1_display_date_or_display",
@@ -738,6 +747,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             condition: "!!dateTime && !!preferred_date && preferred_time?.length > 0",
             text: "or",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card1_display_preferred_date_with_preferred_time",
@@ -745,6 +755,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             condition: "!!preferred_date && preferred_time?.length > 0",
             text: "#{preferred_date}, #{preferred_time}",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_details",
@@ -756,6 +767,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             },
             condition: "!!message || !!address || !!phone || !!email || !!zip",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_name",
@@ -763,6 +775,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             text: "#{full_name}",
             condition: "!!full_name && !first_name && !last_name",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_name_split",
@@ -770,6 +783,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             text: "#{first_name} #{last_name}",
             condition: "!!first_name && !!last_name",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_address",
@@ -777,6 +791,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             text: "#{address}",
             condition: "!!address",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_phone",
@@ -784,6 +799,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             text: "#{phone}",
             condition: "!!phone",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_email",
@@ -791,6 +807,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             text: "#{email}",
             condition: "!!email",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_zip",
@@ -798,6 +815,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             text: "#{zip}",
             condition: "!!zip",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_request_details",
@@ -809,6 +827,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             },
             condition: "!!message",
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card_message",
@@ -819,6 +838,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 fontStyle: "italic",
             },
             type: "CARD",
+            align: "left",
         },
         {
             name: "confirmation_card2_important",
@@ -839,12 +859,9 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 props.preferredDateConfirmationText ||
                 "Someone from our team will contact you soon to confirm the date & time as well as additional details",
             type: "CARD",
-            align: "center",
+            align: "left",
             variant: "caption",
             style: {
-                display: "flex",
-                margin: "auto",
-                width: "60%",
                 fontWeight: "bold",
                 fontSize: "0.8rem",
             },
@@ -870,10 +887,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             //   condition: "!!help_type && !help_type.includes('contact_us')",
             text: props.disclaimer.text,
             type: "CARD",
+            align: "left",
             style: {
-                display: "flex",
-                margin: "auto",
-                width: "60%",
                 fontWeight: "bold",
                 fontSize: "0.8rem",
             },
@@ -1025,7 +1040,6 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
     }
 
     // Build the service selection field based on firstPageInputType
-    const serviceSelectionTitle = props.serviceSelectionTitle || "What can we help you with?";
     const messageMaxLength = props.messageMaxLength ?? DEFAULT_MESSAGE_MAX_LENGTH;
     const serviceSelectionField: FormChipsInput | FormDropdownInput =
         props.firstPageInputType === "dropdown"
@@ -1072,20 +1086,21 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             name: "service_request",
             nextAction: "next",
             nextLabel: "Next: Contact Info →",
-            title: props.firstPageInputType?.toLowerCase() === "dropdown" ? serviceSelectionTitle : undefined,
+            // Named by the header (serviceSelectionTitle), so no title of its own.
             fields: firstStepFields,
         },
         {
             name: "contact_info",
             nextAction: "next",
-            title: "Contact Information",
+            // Named by the header ("Contact information").
             fields: CONTACT_FIELDS,
             ...(contactInfoNextLabel && { nextLabel: contactInfoNextLabel }),
         },
         {
             name: "preferred_time",
             nextAction: "submit",
-            nextLabel: "Next: Review →",
+            // Said plainly that the request is not sent yet: there is still the Review.
+            nextLabel: "Review request",
             condition: preferredTimeConditional,
             fields: preferredTimeFields,
         },
@@ -1297,8 +1312,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
             },
         ],
         labelHeader: true,
-        // "Step 1 of 3" and a progress bar take the place of the header's default labels
-        // ("Request", "Contact Info"). The header is still sent for older channels.
+        // "Step 1 of 3" and a progress bar take the place of the header's labels ("Contact
+        // Info"). The header is still sent for older channels.
         progress: "steps",
         steps: [],
     };
@@ -1307,6 +1322,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
         contactUsForm.name = "booking_preferred_time";
         contactUsForm.header = PREFERRED_TIME_HEADER;
         contactUsForm.steps = PREFERRED_TIME_STEPS;
+        // The booking form's labels are its step headings, drawn beside the count.
+        contactUsForm.progress = "labels";
     } else {
         contactUsForm.name = "contact_us_only";
         contactUsForm.steps = CONTACT_ONLY_STEPS;

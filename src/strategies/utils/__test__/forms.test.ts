@@ -830,7 +830,7 @@ describe(`#${getContactFormFallback.name}()`, () => {
                 expect(form.header).to.have.length(5);
                 expect(form.header[0].label).to.equal("How can I help?");
                 // we use the existing
-                expect(form.header[1].label).to.equal("Contact Info");
+                expect(form.header[1].label).to.equal("Contact information");
                 expect(form.header[2].label).to.equal("Meeting Preference");
             });
         });
@@ -877,15 +877,65 @@ describe(`#${getContactFormFallback.name}()`, () => {
             expect(messageOf(described, "contact_info").description).to.equal("Tell us the make and model.");
         });
 
-        it("shows the step count and bar in place of the header labels", () => {
+        it("names each booking step in the header, beside the step count", () => {
             const booking = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { enablePreferredTime: true });
             const contact = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, {});
 
-            expect(booking.progress).to.equal("steps");
-            expect(contact.progress).to.equal("steps");
-            // Still sent: a widget that predates the refresh draws its banner from these.
-            expect(booking.header[0].label).to.equal("Request");
+            expect(booking.progress).to.equal("labels");
             expect(booking.labelHeader).to.equal(true);
+            expect(booking.header.map((item) => item.label)).to.deep.equal([
+                "What can we help you with?",
+                "Contact information",
+                "Preferred date",
+                "Review",
+                "Request Submitted",
+            ]);
+            // The contact-only form keeps the count alone.
+            expect(contact.progress).to.equal("steps");
+        });
+
+        it("names the first step with the business's own service question", () => {
+            const form = getContactFormFallback(
+                { capture: SIMPLE_BLUEPRINT },
+                { enablePreferredTime: true, serviceSelectionTitle: "Which system needs work?" },
+            );
+
+            expect(form.header[0].label).to.equal("Which system needs work?");
+        });
+
+        it("draws no step heading of its own under a header that already names the step", () => {
+            const form = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { enablePreferredTime: true });
+            const contactInfo = form.steps.find((step) => step.name === "contact_info");
+            const chips = form.steps[0].fields.find((field) => field.name === "help_type") as FormChipsInput;
+
+            expect(contactInfo.title).to.equal(undefined);
+            // The chips keep their title: it names the group for a screen reader, and the widget
+            // hides it when the header says the same.
+            expect(chips.title).to.equal("What can we help you with?");
+        });
+
+        it("asks the visitor to review the request from the date step", () => {
+            const form = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { enablePreferredTime: true });
+
+            expect(form.steps.find((step) => step.name === "preferred_time").nextLabel).to.equal("Review request");
+        });
+
+        it("sets the review out on the left", () => {
+            const form = getContactFormFallback(
+                { capture: SIMPLE_BLUEPRINT },
+                { enablePreferredTime: true, disclaimer: { text: "We may text you.", requireAccepted: false } },
+            );
+            const cards = form.steps
+                .find((step) => step.name === "confirmation")
+                .fields.filter((field) => field.type === "CARD") as FormCardInput[];
+
+            expect(cards.length).to.be.greaterThan(5);
+            cards.forEach((card) => {
+                expect(card.align, card.name).to.equal("left");
+                // A centred column at 60% width cannot line up with the rest of the left edge.
+                expect((card.style as Record<string, unknown>)?.width, card.name).to.equal(undefined);
+                expect((card.style as Record<string, unknown>)?.margin, card.name).to.equal(undefined);
+            });
         });
 
         it("keeps the header labels a business wrote", () => {
@@ -899,10 +949,7 @@ describe(`#${getContactFormFallback.name}()`, () => {
         });
 
         it("does not treat empty header overrides as the business's labels", () => {
-            const form = getContactFormFallback(
-                { capture: SIMPLE_BLUEPRINT },
-                { enablePreferredTime: true, headerOverrides: ["", ""] },
-            );
+            const form = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { headerOverrides: ["", ""] });
 
             expect(form.progress).to.equal("steps");
         });
@@ -2665,8 +2712,9 @@ describe(`#${getContactFormFallback.name}()`, () => {
                 expect(serviceRequestStep).to.exist;
                 expect(serviceRequestStep.name).to.equal("service_request");
 
-                // Step title should be set
-                expect(serviceRequestStep.title).to.equal("What can we help you with?");
+                // The header names the step; no second heading under it
+                expect(serviceRequestStep.title).to.be.undefined;
+                expect(form.header[0].label).to.equal("What can we help you with?");
 
                 // Should have 2 fields: help_type (dropdown) and message
                 expect(serviceRequestStep.fields).to.have.length(2);
@@ -2893,8 +2941,9 @@ describe(`#${getContactFormFallback.name}()`, () => {
             const serviceRequestStep = form.steps[0];
             expect(serviceRequestStep).to.exist;
 
-            // Step title should be set
-            expect(serviceRequestStep.title).to.equal("What can we help you with?");
+            // The header names the step; no second heading under it
+            expect(serviceRequestStep.title).to.be.undefined;
+            expect(form.header[0].label).to.equal("What can we help you with?");
 
             // Should have 1 field: help_type (dropdown) only
             expect(serviceRequestStep.fields).to.have.length(1);
@@ -3104,8 +3153,9 @@ describe(`#${getContactFormFallback.name}()`, () => {
 
                 const serviceRequestStep = form.steps[0];
 
-                // For dropdown, title should be on the step itself
-                expect(serviceRequestStep.title).to.equal("What type of service do you need?");
+                // For dropdown, the header names the step
+                expect(serviceRequestStep.title).to.be.undefined;
+                expect(form.header[0].label).to.equal("What type of service do you need?");
 
                 const helpTypeField = serviceRequestStep.fields[0];
                 expect(helpTypeField.name).to.equal("help_type");
@@ -3129,8 +3179,9 @@ describe(`#${getContactFormFallback.name}()`, () => {
                 const serviceRequestStep = form.steps[0];
                 expect(serviceRequestStep.fields).to.have.length(1); // Just dropdown
 
-                // Title should be on the step itself
-                expect(serviceRequestStep.title).to.equal("Select your service:");
+                // The header names the step
+                expect(serviceRequestStep.title).to.be.undefined;
+                expect(form.header[0].label).to.equal("Select your service:");
             });
         });
 
@@ -3164,8 +3215,9 @@ describe(`#${getContactFormFallback.name}()`, () => {
 
                 const serviceRequestStep = form.steps[0];
 
-                // For dropdown, title should be on the step itself
-                expect(serviceRequestStep.title).to.equal("What can we help you with?");
+                // For dropdown, the header names the step
+                expect(serviceRequestStep.title).to.be.undefined;
+                expect(form.header[0].label).to.equal("What can we help you with?");
 
                 const helpTypeField = serviceRequestStep.fields[0];
                 expect(helpTypeField.type).to.equal("DROPDOWN");
@@ -4982,7 +5034,7 @@ describe(`#${getContactFormFallback.name}()`, () => {
             const form = getContactFormFallback({ capture: SIMPLE_BLUEPRINT }, { enablePreferredTime: true });
 
             const step = form.steps.find((s) => s.name === "preferred_time")!;
-            expect(step.nextLabel).to.equal("Next: Review →");
+            expect(step.nextLabel).to.equal("Review request");
         });
 
         it("falls back to the default 'Next' label from contact_info when a service area check will be inserted", () => {
