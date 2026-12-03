@@ -1,3 +1,10 @@
+# [3.3.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.2.0...v3.3.0) (2026-12-03)
+
+
+### Features
+
+* the default booking form names each step in its header ([#786](https://github.com/xapp-ai/contact-capture-handler/issues/786)) ([59a1169](https://github.com/xapp-ai/contact-capture-handler/commit/59a11695a1661d8d67fdb6c76bac2f4faf313e4f))
+
 # [3.2.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.1.0...v3.2.0) (2026-12-02)
 
 
