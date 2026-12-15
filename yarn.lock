@@ -997,7 +997,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@semantic-release/core@npm:^1.0.0-beta.13":
+"@semantic-release/core@npm:^1.0.0":
   version: 1.0.0
   resolution: "@semantic-release/core@npm:1.0.0"
   dependencies:
@@ -1844,7 +1844,7 @@ __metadata:
     eslint-plugin-notice: 1.0.0
     mocha: 11.8.0
     prettier: 3.10.2
-    semantic-release: 26.0.1
+    semantic-release: 26.0.2
     sinon: 19.0.2
     sinon-chai: 3.7.0
     stentor-constants: 1.74.13
@@ -6814,12 +6814,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semantic-release@npm:26.0.1":
-  version: 26.0.1
-  resolution: "semantic-release@npm:26.0.1"
+"semantic-release@npm:26.0.2":
+  version: 26.0.2
+  resolution: "semantic-release@npm:26.0.2"
   dependencies:
     "@semantic-release/commit-analyzer": ^14.0.0-beta.4
-    "@semantic-release/core": ^1.0.0-beta.13
+    "@semantic-release/core": ^1.0.0
     "@semantic-release/github": ^12.0.0
     "@semantic-release/npm": ^14.0.0-beta.2
     "@semantic-release/release-notes-generator": ^15.0.0-beta.3
@@ -6833,7 +6833,7 @@ __metadata:
     yargs: ^18.0.0
   bin:
     semantic-release: bin/semantic-release.js
-  checksum: 4c9384d54a22f2bfe89156008c034e4617b09bb37a965adc74bb73368345dc8a478a304bdd60116660fde33446d392e24de063b4ca6a4aef36c05efff5389d5e
+  checksum: 3e65fe33c320ec55bff6f87bf9ffeac64f6f972ba58b21f057514eb175b4f2fae8320c7c406bcdce67444e62a4861f8178c6ce27281d156efa3ace1e31647adb
   languageName: node
   linkType: hard
 
