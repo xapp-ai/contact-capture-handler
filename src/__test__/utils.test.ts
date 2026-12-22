@@ -11,8 +11,11 @@ import {
     DEFAULT_CAPTURE_DATA,
     cleanCode,
     generateAlternativeSlots,
+    getChoicesDisplay,
     getQuestionResponse,
+    joinChoices,
     lookingForHelp,
+    matchChoices,
     newLeadGenerationData,
 } from "../utils";
 
@@ -447,5 +450,36 @@ describe(`#${getQuestionResponse.name}()`, () => {
 
     it("is undefined when nothing says what to ask", () => {
         expect(getQuestionResponse({ type: "DATE_TIME", questionContentKey: "Unknown" })).to.equal(undefined);
+    });
+});
+
+describe("the choices of a selection", () => {
+    const field = (enums: string[], radio?: boolean): DataDescriptorBase => ({
+        type: "SELECTION",
+        questionContentKey: "SelectionQuestionContent",
+        enums,
+        radio,
+    });
+
+    it("finds each choice an answer names, in the business's order", () => {
+        expect(matchChoices(field(["A/C (new)", "Heating", "Heat"]), "heating, and a/c (new)")).to.deep.equal(["A/C (new)", "Heating"]);
+        expect(matchChoices(field(["Gutter"]), "guttersnipes")).to.equal(undefined);
+        expect(matchChoices(field(["A", "B"]), "")).to.equal(undefined);
+        expect(matchChoices(field(undefined), "A")).to.equal(undefined);
+    });
+
+    it("takes a choice that holds another's words as itself, even where one can be picked", () => {
+        expect(matchChoices(field(["Repair", "Install", "Repair and Install"], true), "repair and install")).to.deep.equal(["Repair and Install"]);
+    });
+
+    it("words several the way the form widget does", () => {
+        expect(joinChoices(["A"])).to.equal("A");
+        expect(joinChoices(["A", "B"])).to.equal("A and B");
+        expect(joinChoices(["A", "B", "C"])).to.equal("A, B, and C");
+    });
+
+    it("draws nothing for a field without choices", () => {
+        expect(getChoicesDisplay(field(["", " "]))).to.equal(undefined);
+        expect(getChoicesDisplay({ ...field(["A"]), type: "PHONE" })).to.equal(undefined);
     });
 });

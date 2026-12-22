@@ -213,6 +213,28 @@ export interface ContactCaptureBlueprint
     };
 }
 
+/**
+ * What the chat says after a visitor picks one of a field's `enums`.
+ */
+export interface EnumReply {
+    /** One of the field's `enums` */
+    value: string;
+    reply: string;
+}
+
+/**
+ * The choices of a selection, drawn by the chat widget as a list to pick from. Picking sends the
+ * titles as the visitor's message, so a channel that does not draw it can still be answered by typing.
+ */
+export interface ChoicesDisplay {
+    type: "CHOICES";
+    /** The field the choices answer, named as the form names it */
+    name: string;
+    /** They can pick more than one */
+    multiple: boolean;
+    items: { title: string }[];
+}
+
 export interface DataDescriptorBase {
     /**
      * The tag matching to the response that will be used to ask for this data.
@@ -230,6 +252,11 @@ export interface DataDescriptorBase {
      * For example, which service are you interested in: Roofing, Gutters
      */
     enums?: string[];
+    /**
+     * What the chat says when a visitor picks a value, before its next question. Values without
+     * one go straight to the next question. Supported on type "SELECTION".
+     */
+    enumReplies?: EnumReply[];
     /**
      * The name of the slot to pull the data from.
      */
@@ -256,6 +283,8 @@ export interface DataDescriptorBase {
     question?: string;
     /**
      * On certain fields types, this will determine if they can select just one or more than one.  Supported on type "SELECTION".
+     *
+     * When true they pick one. Otherwise they can pick several, on the form and in chat.
      */
     radio?: boolean;
     /**
@@ -295,6 +324,10 @@ export interface DataDescriptorRuntime extends DataDescriptorBase {
      * Validation confidence level from X-NLU
      */
     validationConfidence?: "high" | "medium" | "low";
+    /**
+     * They answered a selection with something that is not one of its choices, and were asked again.
+     */
+    unmatchedAnswer?: boolean;
 }
 
 export interface CaptureRuntimeData {

@@ -19,6 +19,12 @@ Each field in `capture.data` can carry the business's own words:
 - `title` - what the form calls the field. Without one, the standard label (`DEFAULT_FIELD_LABELS`).
 - `question` - what the chat asks. Without one, the handler's response tagged `questionContentKey`,
   then a selection's `title`, then the standard question for the tag.
+- `enums` - a selection's choices. In chat they go out as a `CHOICES` display for the chat widget to
+  draw; a typed answer is matched to them.
+- `radio` - `true` when a visitor picks one choice. Otherwise they can pick several, on the form and in
+  chat. Several are kept as one text value ("A and B"; "A, B, and C"), so a lead's `SELECTION` field is
+  always a string.
+- `enumReplies` - what the chat says after a choice is picked, before its next question.
 
 #### The default form
 

@@ -1,5 +1,6 @@
 /*! Copyright (c) 2024, XAPP AI */
 import * as chai from "chai";
+import * as sinon from "sinon";
 import * as sinonChai from "sinon-chai";
 
 chai.use(sinonChai);
@@ -823,6 +824,108 @@ describe(`${ProgrammaticResponseStrategy.name}`, () => {
             const leadDataList = testContext.session.get(Constants.CONTACT_CAPTURE_LIST);
             expect(leadDataList.data.find((d: { type: string }) => d.type === "ZIP").collectedValue).to.equal("33602");
             expect(leadDataList.data.find((d: { type: string }) => d.type === "MESSAGE").collectedValue).to.be.undefined;
+        });
+    });
+    describe("asking for a selection", () => {
+        const selection = {
+            type: "SELECTION" as const,
+            slotName: "new_selection",
+            questionContentKey: "SelectionQuestionContent",
+            question: "Which services?",
+            enums: ["Roofing", "Roofing repair", "Gutters and guards"],
+            enumReplies: [
+                { value: "Roofing", reply: "We roof all year." },
+                { value: "Gutters and guards", reply: "Guards come with a warranty." },
+            ],
+            active: true,
+        };
+        const name = { type: "FULL_NAME" as const, slotName: "full_name", questionContentKey: "FirstNameQuestionContent", active: true };
+
+        /** Asks for the selection, then sends each answer in turn. */
+        async function converse(field: Partial<typeof selection> & { radio?: boolean }, answers: string[], more = [name]) {
+            const data = { ...props.data, capture: { data: [{ ...selection, ...field }, ...more] } } as ContactCaptureData;
+            const testHandler = new ContactCaptureHandler({
+                ...props,
+                data,
+                content: {
+                    intentId: [
+                        ...props.content.intentId,
+                        { tag: Constants.CONTACT_CAPTURE_END_CONTENT, outputSpeech: "We will be in touch." },
+                    ],
+                },
+            });
+            const crmService = { send: sinon.stub().resolves({ status: "Success", id: "1" }) };
+            const testContext = new ContextBuilder()
+                .withResponse(response)
+                .withSessionData({ id: "foo", data: { [Constants.CONTACT_CAPTURE_SLOTS]: {} } })
+                .build();
+            testContext.services = { ...testContext.services, crmService } as unknown as Context["services"];
+            const say = (rawQuery: string) =>
+                new ProgrammaticResponseStrategy(data).getResponse(
+                    testHandler,
+                    new IntentRequestBuilder().withRawQuery(rawQuery).withIntentId(props.intentId).updateDevice({ canSpeak: false }).build(),
+                    testContext,
+                );
+            const said = [await say("I need a quote")];
+            for (const answer of answers) {
+                said.push(await say(answer));
+            }
+            return {
+                said,
+                text: said.map((r) => toResponseOutput(r.outputSpeech).displayText),
+                value: testContext.session.get(Constants.CONTACT_CAPTURE_LIST)?.data?.[0]?.collectedValue,
+                crmService,
+            };
+        }
+
+        it("sends the choices for the widget to draw, and only with that question", async () => {
+            const { said } = await converse({}, ["Roofing"]);
+            expect(said[0].displays).to.deep.equal([
+                {
+                    type: "CHOICES",
+                    name: "selection",
+                    multiple: true,
+                    items: [{ title: "Roofing" }, { title: "Roofing repair" }, { title: "Gutters and guards" }],
+                },
+            ]);
+            expect(said[1].displays || []).to.deep.equal([]);
+        });
+
+        it("says that one can be picked when the business wants one", async () => {
+            const { said } = await converse({ radio: true }, []);
+            expect(said[0].displays[0]).to.include({ multiple: false });
+        });
+
+        it("records several picks as one value and gives each one's reply before the next question", async () => {
+            const { value, text } = await converse({}, ["Roofing and Gutters and guards"]);
+            expect(value).to.equal("Roofing and Gutters and guards");
+            expect(text[1]).to.equal("We roof all year.\n\nGuards come with a warranty.\n\nWhat is your name?");
+        });
+
+        it("takes a typed answer in the business's own words", async () => {
+            const { value, text } = await converse({}, ["roofing REPAIR please"]);
+            expect(value).to.equal("Roofing repair");
+            expect(text[1]).to.equal("What is your name?");
+        });
+
+        it("asks again after something else, then takes their words rather than ask for ever", async () => {
+            const { value, text } = await converse({}, ["a new deck", "a new deck"]);
+            expect(text[1]).to.equal("Which services?");
+            expect(text[2]).to.equal("What is your name?");
+            expect(value).to.equal("a new deck");
+        });
+
+        it("asks again when they name several and can pick one", async () => {
+            const { value, text } = await converse({ radio: true }, ["Roofing and Gutters and guards"]);
+            expect(text[1]).to.equal("Which services?");
+            expect(value).to.equal(undefined);
+        });
+
+        it("gives the reply when the choice is the last thing asked, and sends the lead one text value", async () => {
+            const { text, crmService } = await converse({}, ["Roofing"], []);
+            expect(text[1]).to.equal("We roof all year.\n\nWe will be in touch.");
+            const lead = crmService.send.firstCall.args[0];
+            expect(lead.fields.find((f: { name: string }) => f.name === "SELECTION").value).to.equal("Roofing");
         });
     });
 });
