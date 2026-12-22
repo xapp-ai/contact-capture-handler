@@ -451,6 +451,17 @@ describe(`#${getQuestionResponse.name}()`, () => {
     it("is undefined when nothing says what to ask", () => {
         expect(getQuestionResponse({ type: "DATE_TIME", questionContentKey: "Unknown" })).to.equal(undefined);
     });
+
+    it("works in a browser, where there is no process: Studio shows the question a field is asked by", () => {
+        const { process } = globalThis;
+        try {
+            delete globalThis.process;
+            const response = getQuestionResponse({ type: "ZIP", questionContentKey: "ZipQuestionContent" });
+            expect(response.tag).to.equal("ZipQuestionContent");
+        } finally {
+            globalThis.process = process;
+        }
+    });
 });
 
 describe("the choices of a selection", () => {
