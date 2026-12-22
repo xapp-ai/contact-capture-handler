@@ -2,7 +2,7 @@
 
 import { hasSessionId } from "stentor-guards";
 import { log } from "stentor-logger";
-import { Context, Response, Request, RequestSlotMap } from "stentor-models";
+import { Context, Display, Response, Request, RequestSlotMap } from "stentor-models";
 import { concatResponseOutput, compileResponse } from "stentor-response";
 import {
     existsAndNotEmpty,
@@ -13,13 +13,23 @@ import {
 } from "stentor-utils";
 
 import * as Constants from "../constants";
-import { ContactCaptureData, ContactDataType, CaptureRuntimeData } from "../data";
+import {
+    CaptureRuntimeData,
+    ContactCaptureData,
+    ContactDataType,
+    DataDescriptorBase,
+    DataDescriptorRuntime,
+} from "../data";
 import {
     concatenateAside,
     getDefaultResponseByTag,
+    getChoiceReply,
+    getChoicesDisplay,
     getQuestionResponse,
     isSessionClosed,
+    joinChoices,
     lookingForHelp,
+    matchChoices,
     newLeadGenerationData,
 } from "../utils";
 import { ContactCaptureHandler } from "../handler";
@@ -108,6 +118,23 @@ function combineValidationReprompt(response: Response, contactValidation: Contac
     return {
         ...response,
         outputSpeech: concatResponseOutput(suggestion, reprompt, { delimiter: " " }),
+    };
+}
+
+/**
+ * What the business says about the choices they picked, ahead of what comes next.
+ */
+function withChoiceReply(response: Response, reply: string | undefined): Response {
+    if (!reply || !response) {
+        return response;
+    }
+    return {
+        ...response,
+        outputSpeech: concatResponseOutput(
+            { ...toResponseOutput(reply), displayText: reply },
+            toResponseOutput(response.outputSpeech),
+            { delimiter: "\n\n" },
+        ),
     };
 }
 
@@ -261,11 +288,21 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
         // Get contact validation result from X-NLU (if available)
         const contactValidation = getContactValidation(request);
 
+        // The wording comes from the handler, not from the list kept on the session, so a
+        // conversation already under way asks what the business has written since.
+        const configuredField = (runtime: DataDescriptorRuntime): DataDescriptorBase =>
+            handler.data.capture?.data?.find(
+                (data) => data.type === runtime.type && data.questionContentKey === runtime.questionContentKey,
+            ) || runtime;
+        // What the business says about the choices they just picked
+        let choiceReply: string | undefined;
+
         // Based on slots figure out what information is missing
         // go through each and check on the slot
         leadDataList.data.forEach((data) => {
             // see if slot exists
             const slot = slots ? slots[data.slotName] : undefined;
+            const alreadyCollected = !!data.collectedValue;
 
             // Check if we have contact validation for the current field being collected
             if (contactValidation && data.type === previousType) {
@@ -295,6 +332,23 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
             } else if (data.acceptAnyInput && data.type === previousType) {
                 // only set collected value to rawQuery if they accept it and we are on same type
                 data.collectedValue = request.rawQuery;
+            } else if (data.type === "SELECTION" && data.type === previousType && !alreadyCollected && request.rawQuery && !asideResponse) {
+                const matched = matchChoices(configuredField(data), request.rawQuery);
+                if (matched || data.unmatchedAnswer) {
+                    // Asked twice, so take their own words rather than ask for ever
+                    data.collectedValue = matched ? joinChoices(matched) : request.rawQuery;
+                } else {
+                    data.unmatchedAnswer = true;
+                }
+            }
+
+            if (data.type === "SELECTION" && data.collectedValue && !alreadyCollected) {
+                const field = configuredField(data);
+                const matched = matchChoices(field, data.collectedValue);
+                if (matched) {
+                    data.collectedValue = joinChoices(matched);
+                    choiceReply = getChoiceReply(field, matched);
+                }
             }
         });
         // Find the next piece of data
@@ -339,12 +393,8 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
         if (nextRequiredData) {
             // Ask the questions
             const contentId = nextRequiredData.questionContentKey;
-            // The wording comes from the handler, not from the list kept on the session, so a
-            // conversation already under way asks what the business has written since.
-            const field = handler.data.capture?.data?.find(
-                (data) => data.type === nextRequiredData.type && data.questionContentKey === contentId,
-            );
-            response = getQuestionResponse(field || nextRequiredData, responses);
+            const field = configuredField(nextRequiredData);
+            response = getQuestionResponse(field, responses);
             log().debug(`Response for tag ${contentId}`);
             log().debug(response);
             // if we don't have one, send an error message
@@ -374,6 +424,11 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
                 // Give them the reprompt on a repeat
                 response.outputSpeech = response.reprompt;
                 // TODO: DO we need to pass through the context here again?  It may be missed and not work
+            }
+
+            const choices = getChoicesDisplay(field);
+            if (choices) {
+                response.displays = [...(response.displays || []), choices as unknown as Display];
             }
 
             // if it is the first question, we need to concatenate the lead gen start content at the front
@@ -492,6 +547,8 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
                 }
             }
 
+            response = withChoiceReply(response, choiceReply);
+
             // Update the list on session
             context.session.set(Constants.CONTACT_CAPTURE_LIST, leadDataList);
         } else {
@@ -502,6 +559,8 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
             } else {
                 response = getResponseByTag(responses, Constants.CONTACT_CAPTURE_END_CONTENT);
             }
+
+            response = withChoiceReply(response, choiceReply);
 
             // Send the lead
             const url: string = request.attributes?.currentUrl as string;

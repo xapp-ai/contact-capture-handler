@@ -14,7 +14,13 @@ import {
     slotExists,
 } from "stentor-utils";
 
-import { CaptureRuntimeData, ContactCaptureData, ContactDataType, DataDescriptorBase } from "./data";
+import {
+    CaptureRuntimeData,
+    ChoicesDisplay,
+    ContactCaptureData,
+    ContactDataType,
+    DataDescriptorBase,
+} from "./data";
 import { PseudoSlots } from "./model";
 import { DEFAULT_RESPONSES } from "./constants";
 
@@ -479,4 +485,79 @@ export function getQuestionResponse(field: DataDescriptorBase, responses?: Respo
         outputSpeech: { ...toResponseOutput(response?.outputSpeech), ...asked },
         reprompt: { ...toResponseOutput(response?.reprompt), ...asked },
     };
+}
+
+/**
+ * A choice's words on their own, so "Gutters" is not found in "Guttersnipe".
+ */
+function choicePattern(choice: string): RegExp {
+    const escaped = choice.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "iu");
+}
+
+/**
+ * The choices of a selection that an answer names, in the order the business lists them.
+ *
+ * @param field The selection
+ * @param answer What the visitor picked or typed
+ * @returns undefined when it names none, or several where only one can be picked
+ */
+export function matchChoices(field: DataDescriptorBase, answer: string): string[] | undefined {
+    const choices = (field.enums || []).filter((choice) => choice?.trim());
+    const said = (answer || "").trim();
+
+    const exact = choices.find((choice) => choice.trim().toLowerCase() === said.toLowerCase());
+    if (exact) {
+        return [exact];
+    }
+
+    // Longest first, and each match is taken out, so "Roof repair" is not also "Roof"
+    let rest = said;
+    const found = new Set<string>();
+    [...choices]
+        .sort((a, b) => b.length - a.length)
+        .forEach((choice) => {
+            const pattern = choicePattern(choice);
+            if (pattern.test(rest)) {
+                found.add(choice);
+                rest = rest.replace(pattern, "\n");
+            }
+        });
+
+    if (found.size === 0 || (field.radio && found.size > 1)) {
+        return undefined;
+    }
+    return choices.filter((choice) => found.has(choice));
+}
+
+/**
+ * Several picked choices as one value, worded as the form widget words them, so a lead reads the
+ * same whichever it came from: "A", "A and B", "A, B, and C".
+ */
+export function joinChoices(choices: string[]): string {
+    if (choices.length < 3) {
+        return choices.join(" and ");
+    }
+    return `${choices.slice(0, -1).join(", ")}, and ${choices[choices.length - 1]}`;
+}
+
+/**
+ * What the business wrote to say about the picked choices, or undefined when it wrote nothing.
+ */
+export function getChoiceReply(field: DataDescriptorBase, picked: string[]): string | undefined {
+    const replies = picked
+        .map((choice) => field.enumReplies?.find((entry) => entry.value === choice)?.reply?.trim())
+        .filter((reply) => !!reply);
+    return replies.length > 0 ? replies.join("\n\n") : undefined;
+}
+
+/**
+ * The choices for the chat widget to draw, or undefined when the field has none.
+ */
+export function getChoicesDisplay(field: DataDescriptorBase): ChoicesDisplay | undefined {
+    const items = (field.enums || []).filter((choice) => choice?.trim()).map((title) => ({ title }));
+    if (field.type !== "SELECTION" || items.length === 0) {
+        return undefined;
+    }
+    return { type: "CHOICES", name: "selection", multiple: !field.radio, items };
 }
