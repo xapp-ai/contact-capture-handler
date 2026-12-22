@@ -1,12 +1,20 @@
 /*! Copyright (c) 2022, XAPP AI */
 import { expect } from "chai";
 
-import { RequestSlotMap } from "stentor-models";
+import { RequestSlotMap, Response } from "stentor-models";
 import { IntentRequestBuilder } from "stentor-request";
+import { toResponseOutput } from "stentor-utils";
 
-import { ContactCaptureData } from "../data";
+import { ContactCaptureData, DataDescriptorBase } from "../data";
 
-import { DEFAULT_CAPTURE_DATA, cleanCode, generateAlternativeSlots, lookingForHelp, newLeadGenerationData } from "../utils";
+import {
+    DEFAULT_CAPTURE_DATA,
+    cleanCode,
+    generateAlternativeSlots,
+    getQuestionResponse,
+    lookingForHelp,
+    newLeadGenerationData,
+} from "../utils";
 
 describe(`#${generateAlternativeSlots.name}()`, () => {
     describe('when asking for the LAST_NAME', () => {
@@ -369,5 +377,75 @@ describe(`#${newLeadGenerationData.name}()`, () => {
             expect(result.data.map((d) => d.type)).to.deep.equal(["FULL_NAME", "PHONE", "EMAIL", "ZIP", "MESSAGE"]);
             expect(result.lastModifiedMs).to.be.a("number");
         });
+    });
+});
+
+describe(`#${getQuestionResponse.name}()`, () => {
+    const selection: DataDescriptorBase = {
+        type: "SELECTION",
+        slotName: "new_selection",
+        questionContentKey: "SelectionQuestionContent",
+        enums: ["A", "B"],
+        active: true,
+    };
+    const configured: Response[] = [
+        {
+            tag: "SelectionQuestionContent",
+            outputSpeech: { displayText: "From the handler content", ssml: "", suggestions: [{ title: "A" }] },
+            reprompt: "Again, from the handler content",
+        },
+    ];
+    const text = (field: DataDescriptorBase, responses?: Response[]) => {
+        const response = getQuestionResponse(field, responses);
+        return [toResponseOutput(response.outputSpeech).displayText, toResponseOutput(response.reprompt).displayText];
+    };
+
+    it("asks the field's own question first, and again on a repeat", () => {
+        const own = { ...selection, title: "A title", question: "Which system do you use?" };
+        expect(text(own, configured)).to.deep.equal(["Which system do you use?", "Which system do you use?"]);
+    });
+
+    it("keeps the rest of the configured response, and does not change it", () => {
+        const response = getQuestionResponse({ ...selection, question: "Which system?" }, configured);
+        expect(toResponseOutput(response.outputSpeech).suggestions).to.deep.equal([{ title: "A" }]);
+        expect(response.tag).to.equal("SelectionQuestionContent");
+        expect(toResponseOutput(configured[0].outputSpeech).displayText).to.equal("From the handler content");
+    });
+
+    it("asks what the handler content says when the field has no question", () => {
+        expect(text({ ...selection, title: "A title", question: " " }, configured)).to.deep.equal([
+            "From the handler content",
+            "Again, from the handler content",
+        ]);
+    });
+
+    it("asks a selection by its title before the standard question", () => {
+        expect(text({ ...selection, title: "Which system?" })[0]).to.equal("Which system?");
+        expect(text(selection)[0]).to.equal("Please select the service you are interested in");
+    });
+
+    it("does not ask another field by its title, which is a form label", () => {
+        const email: DataDescriptorBase = { type: "EMAIL", questionContentKey: "EmailQuestionContent", title: "Email" };
+        expect(text(email)[0]).to.equal("What is your email address?");
+    });
+
+    it("has a standard question for a company and an organization", () => {
+        expect(text({ type: "COMPANY", questionContentKey: "CompanyQuestionContent" })[0]).to.equal(
+            "What is your company name?",
+        );
+        expect(text({ type: "ORGANIZATION", questionContentKey: "OrganizationQuestionContent" })[0]).to.equal(
+            "What is your organization name?",
+        );
+    });
+
+    it("shows the question as written and makes it safe to speak", () => {
+        const response = getQuestionResponse({ ...selection, question: "Roof & gutters?" });
+        const output = toResponseOutput(response.outputSpeech);
+        expect(output.displayText).to.equal("Roof & gutters?");
+        expect(output.ssml).to.equal("<speak>Roof and gutters?</speak>");
+    });
+
+    it("is undefined when nothing says what to ask", () => {
+        expect(getQuestionResponse({ type: "DATE_TIME", questionContentKey: "Unknown" })).to.equal(undefined);
     });
 });

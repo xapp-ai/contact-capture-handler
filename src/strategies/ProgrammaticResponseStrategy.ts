@@ -17,6 +17,7 @@ import { ContactCaptureData, ContactDataType, CaptureRuntimeData } from "../data
 import {
     concatenateAside,
     getDefaultResponseByTag,
+    getQuestionResponse,
     isSessionClosed,
     lookingForHelp,
     newLeadGenerationData,
@@ -338,27 +339,25 @@ export class ProgrammaticResponseStrategy implements ResponseStrategy {
         if (nextRequiredData) {
             // Ask the questions
             const contentId = nextRequiredData.questionContentKey;
-            const originalResponse = getResponseByTag(responses, contentId);
-            // Make a copy because when we are running tests we get pass by reference errors impacting other tests
-            response = originalResponse ? { ...originalResponse } : undefined;
+            // The wording comes from the handler, not from the list kept on the session, so a
+            // conversation already under way asks what the business has written since.
+            const field = handler.data.capture?.data?.find(
+                (data) => data.type === nextRequiredData.type && data.questionContentKey === contentId,
+            );
+            response = getQuestionResponse(field || nextRequiredData, responses);
             log().debug(`Response for tag ${contentId}`);
             log().debug(response);
+            // if we don't have one, send an error message
             if (!response) {
-                // get the default response if we don't have an override
-                response = getDefaultResponseByTag(contentId);
-
-                // if we still don't have one, send an error message
-                if (!response) {
-                    const errorMessage = `Missing content for tag ${contentId}`;
-                    log().error(errorMessage);
-                    response = {
-                        outputSpeech: {
-                            displayText: `ERROR: I am not configured correctly. ${errorMessage}`,
-                            ssml: `ERROR: I am not configured correctly. ${errorMessage}`,
-                        },
-                        tag: "ERROR",
-                    };
-                }
+                const errorMessage = `Missing content for tag ${contentId}`;
+                log().error(errorMessage);
+                response = {
+                    outputSpeech: {
+                        displayText: `ERROR: I am not configured correctly. ${errorMessage}`,
+                        ssml: `ERROR: I am not configured correctly. ${errorMessage}`,
+                    },
+                    tag: "ERROR",
+                };
             }
 
             // If we have an aside response, concat them.

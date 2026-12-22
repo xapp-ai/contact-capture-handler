@@ -246,9 +246,14 @@ export interface DataDescriptorBase {
      */
     required?: boolean;
     /**
-     * Optional title to be used for the field
+     * What the form calls the field: the label on an input, the heading over a selection or the
+     * message box. Defaults to the standard label for the type (`DEFAULT_FIELD_LABELS`).
      */
     title?: string;
+    /**
+     * What the chat asks for this field. It wins over the response tagged `questionContentKey`.
+     */
+    question?: string;
     /**
      * On certain fields types, this will determine if they can select just one or more than one.  Supported on type "SELECTION".
      */

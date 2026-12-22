@@ -12,6 +12,14 @@ An Apache 2.0 licensed open source framework for building conversational applica
 
 `captureLead` - Defaults to false, turns on or off the ability to capture lead data.
 
+#### Field wording
+
+Each field in `capture.data` can carry the business's own words:
+
+- `title` - what the form calls the field. Without one, the standard label (`DEFAULT_FIELD_LABELS`).
+- `question` - what the chat asks. Without one, the handler's response tagged `questionContentKey`,
+  then a selection's `title`, then the standard question for the tag.
+
 #### The default form
 
 When the handler builds its own form (no custom form on the handler data) it sends:
