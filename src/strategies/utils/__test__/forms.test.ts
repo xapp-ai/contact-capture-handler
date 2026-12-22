@@ -7,6 +7,7 @@ import {
     FormChipsInput,
     FormDateTimeInput,
     FormDropdownInput,
+    FormField,
     FormFieldTextAddressInput,
     FormTextInput,
     MultistepForm,
@@ -22,7 +23,7 @@ import {
     DEFAULT_MESSAGE_MAX_LENGTH,
     DEFAULT_PREFERRED_TIME_ITEMS,
 } from "../forms";
-import { ContactCaptureBlueprint, ContactCaptureData } from "../../../data";
+import { ContactCaptureBlueprint, ContactCaptureData, ContactDataType, DataDescriptorBase } from "../../../data";
 
 import {
     CUSTOM_FORM,
@@ -1688,6 +1689,63 @@ describe(`#${getContactFormFallback.name}()`, () => {
                 expect(chipsField.radio).to.be.false; // default radio value
                 expect(chipsField.items).to.have.length(3);
             }
+        });
+    });
+    describe("with the business's own field titles", () => {
+        const field = (type: ContactDataType, slotName: string, title?: string): DataDescriptorBase => ({
+            type,
+            slotName,
+            title,
+            questionContentKey: slotName,
+            active: true,
+        });
+        const allFields = (form: MultistepForm) => {
+            const fields: FormField[] = [];
+            form.steps.forEach((step) => fields.push(...step.fields));
+            return fields;
+        };
+        const labelled = (fields: DataDescriptorBase[], enablePreferredTime = true) =>
+            allFields(getContactFormFallback({ capture: { data: fields } }, { enablePreferredTime }));
+
+        const CASES: [ContactDataType, string, string][] = [
+            ["FULL_NAME", "full_name", "Name"],
+            ["FIRST_NAME", "first_name", "First Name"],
+            ["LAST_NAME", "last_name", "Last Name"],
+            ["PHONE", "phone", "Phone"],
+            ["EMAIL", "email", "Email"],
+            ["ZIP", "zip", "Zip Code"],
+            ["ADDRESS", "address", "Address"],
+            ["COMPANY", "company", "Company"],
+            ["ORGANIZATION", "organization", "Organization"],
+        ];
+
+        CASES.forEach(([type, slotName, standard]) => {
+            it(`labels ${type} with its title, and "${standard}" without one`, () => {
+                const label = (fields: FormField[]) =>
+                    (fields.find((f) => f.name === slotName) as FormTextInput).label;
+                expect(label(labelled([field(type, slotName, "My label")]))).to.equal("My label");
+
+                [undefined, "", "  "].forEach((title) => {
+                    expect(label(labelled([field(type, slotName, title)]))).to.equal(standard);
+                });
+            });
+        });
+
+        it("titles the selection with its title, whatever its slot is called", () => {
+            const titled = labelled([{ ...field("SELECTION", "new_selection", "Which system?"), enums: ["A"] }]);
+            expect((titled.find((f) => f.name === "selection") as FormChipsInput).title).to.equal("Which system?");
+
+            const blank = labelled([{ ...field("SELECTION", "new_selection", " "), enums: ["A"] }]);
+            expect((blank.find((f) => f.name === "selection") as FormChipsInput).title).to.equal("Select an option");
+        });
+
+        it("heads the message box with its title on both forms", () => {
+            [true, false].forEach((enablePreferredTime) => {
+                const fields = labelled([field("MESSAGE", "message", "Tell us about the job")], enablePreferredTime);
+                expect((fields.find((f) => f.name === "message") as FormTextInput).title).to.equal(
+                    "Tell us about the job",
+                );
+            });
         });
     });
     describe("when checking confirmation fields", () => {

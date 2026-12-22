@@ -735,6 +735,44 @@ describe(`${ProgrammaticResponseStrategy.name}`, () => {
             });
         });
     });
+    describe("when a field has its own question", () => {
+        it("asks it, even in a conversation that started before it was written", async () => {
+            const own: Handler<Content, ContactCaptureData> = {
+                ...props,
+                data: {
+                    ...props.data,
+                    capture: {
+                        data: props.data.capture.data.map((d) =>
+                            d.type === "PHONE" ? { ...d, question: "Best number for you?" } : d,
+                        ),
+                    },
+                },
+            };
+            const list = newLeadGenerationData(props.data, "CHAT");
+            list.data.forEach((d) => {
+                if (d.type === "FIRST_NAME" || d.type === "LAST_NAME") {
+                    d.collectedValue = "Jane";
+                }
+            });
+            const testContext = new ContextBuilder()
+                .withResponse(response)
+                .withSessionData({
+                    id: "foo",
+                    data: {
+                        [Constants.CONTACT_CAPTURE_CURRENT_DATA]: "LAST_NAME",
+                        [Constants.CONTACT_CAPTURE_SLOTS]: {},
+                        [Constants.CONTACT_CAPTURE_LIST]: list,
+                    },
+                })
+                .build();
+            const testRequest = new IntentRequestBuilder().withIntentId(props.intentId).withRawQuery("Jane").build();
+
+            const strategy = new ProgrammaticResponseStrategy(own.data);
+            const result = await strategy.getResponse(new ContactCaptureHandler(own), testRequest, testContext);
+
+            expect(toResponseOutput(result.outputSpeech).displayText).to.equal("Best number for you?");
+        });
+    });
     describe("when the app never configured capture.data", () => {
         const unconfiguredProps: Handler<Content, ContactCaptureData> = {
             ...props,

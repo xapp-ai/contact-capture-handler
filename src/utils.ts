@@ -8,6 +8,7 @@ import {
     keyFromRequest,
     toResponseOutput,
     capitalize,
+    getResponseByTag,
     getSlotValue,
     requestSlotValueToString,
     slotExists,
@@ -445,4 +446,37 @@ export function getDefaultResponseByTag(contentId: string): Response {
 
     // now look them up!
     return DEFAULT_RESPONSES.find((response) => response.tag === contentId);
+}
+
+/**
+ * The response that asks for a field in chat. The first of these that is set:
+ *
+ * 1. the field's own `question`,
+ * 2. the handler's response tagged `questionContentKey`,
+ * 3. a selection's `title`, because the standard question only suits a list of services,
+ * 4. the standard question for the tag.
+ *
+ * @param field The field to ask for
+ * @param responses The handler's own responses
+ * @returns A copy, or undefined when nothing says what to ask
+ */
+export function getQuestionResponse(field: DataDescriptorBase, responses?: Response[]): Response | undefined {
+    const configured = existsAndNotEmpty(responses)
+        ? getResponseByTag(responses, field.questionContentKey)
+        : undefined;
+    const response = configured || getDefaultResponseByTag(field.questionContentKey);
+
+    const question = field.question?.trim() || (!configured && field.type === "SELECTION" && field.title?.trim());
+    if (!question) {
+        return response ? { ...response } : undefined;
+    }
+
+    // toResponseOutput makes it safe to speak; what is shown stays as it was written
+    const asked = { ...toResponseOutput(question), displayText: question };
+    return {
+        tag: field.questionContentKey,
+        ...response,
+        outputSpeech: { ...toResponseOutput(response?.outputSpeech), ...asked },
+        reprompt: { ...toResponseOutput(response?.reprompt), ...asked },
+    };
 }

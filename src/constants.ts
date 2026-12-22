@@ -300,8 +300,32 @@ export const DEFAULT_RESPONSES: Response[] = [
     },
     {
         "outputSpeech": {
-            "ssml": "<speak>Please select the service you are you interested in</speak>",
-            "displayText": "Please select the service you are you interested in",
+            "ssml": "<speak>What is your company name?</speak>",
+            "displayText": "What is your company name?",
+        },
+        "reprompt": {
+            "ssml": "<speak>May I have your company name?</speak>",
+            "displayText": "May I have your company name?",
+        },
+        "name": "Company Question",
+        "tag": "CompanyQuestionContent"
+    },
+    {
+        "outputSpeech": {
+            "ssml": "<speak>What is your organization name?</speak>",
+            "displayText": "What is your organization name?",
+        },
+        "reprompt": {
+            "ssml": "<speak>May I have your organization name?</speak>",
+            "displayText": "May I have your organization name?",
+        },
+        "name": "Organization Question",
+        "tag": "OrganizationQuestionContent"
+    },
+    {
+        "outputSpeech": {
+            "ssml": "<speak>Please select the service you are interested in</speak>",
+            "displayText": "Please select the service you are interested in",
         },
         "reprompt": {
             "ssml": "<speak>Please select one of the options</speak>",

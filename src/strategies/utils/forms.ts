@@ -14,7 +14,7 @@ import type {
 } from "stentor-models";
 import { capitalize, existsAndNotEmpty } from "stentor-utils";
 
-import { ContactCaptureData, ContactCaptureService, DataDescriptorBase } from "../../data";
+import { ContactCaptureData, ContactCaptureService, ContactDataType, DataDescriptorBase } from "../../data";
 import { isFormDateInput } from "../../guards";
 import { applyExternalBookingHandoff } from "./externalBooking";
 
@@ -106,6 +106,25 @@ export const DEFAULT_CONTACT_FIELDS: FormField[] = [
         maxLength: 10,
     },
 ];
+
+/**
+ * What the form calls each field when the business has not set a `title` for it.
+ *
+ * The message box is not listed: its heading depends on the form (`MESSAGE_TITLE`,
+ * `CONTACT_MESSAGE_TITLE`).
+ */
+export const DEFAULT_FIELD_LABELS: Readonly<Partial<Record<ContactDataType, string>>> = {
+    FULL_NAME: "Name",
+    FIRST_NAME: "First Name",
+    LAST_NAME: "Last Name",
+    PHONE: "Phone",
+    EMAIL: "Email",
+    ZIP: "Zip Code",
+    ADDRESS: "Address",
+    COMPANY: "Company",
+    ORGANIZATION: "Organization",
+    SELECTION: "Select an option",
+};
 
 export interface FieldSettings {
     required?: boolean;
@@ -405,6 +424,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
 
     // we display this on the first page
     let requiredMessage = true;
+    let messageTitle: string | undefined;
 
     // Setup the contact information capture
     let CONTACT_FIELDS: FormField[] = [...DEFAULT_CONTACT_FIELDS];
@@ -427,6 +447,8 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
         // find full_name, email, phone, address
         // message is already included by default
         dataFields.forEach((dataField) => {
+            // The business's own words for the field
+            const title = dataField.title?.trim();
             // default and will build depending on data
             const field: FormField = {
                 name: dataField.slotName,
@@ -442,7 +464,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                     ...field,
                     name: "full_name",
                     multiline: false,
-                    label: "Name",
+                    label: title || DEFAULT_FIELD_LABELS.FULL_NAME,
                     placeholder: "Your full name",
                     mandatory: dataField.required !== false, // default to true unless explicitly false
                     maxLength: 100,
@@ -453,7 +475,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                     ...field,
                     name: "first_name",
                     multiline: false,
-                    label: "First Name",
+                    label: title || DEFAULT_FIELD_LABELS.FIRST_NAME,
                     placeholder: "Your first name",
                     mandatory: dataField.required !== false, // default to true unless explicitly false
                     maxLength: 50,
@@ -464,7 +486,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                     ...field,
                     name: "last_name",
                     multiline: false,
-                    label: "Last Name",
+                    label: title || DEFAULT_FIELD_LABELS.LAST_NAME,
                     placeholder: "Your last name",
                     mandatory: dataField.required !== false, // default to true unless explicitly false
                     maxLength: 50,
@@ -477,7 +499,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 const emailField: FormTextInput = {
                     ...field,
                     name: "email",
-                    label: "Email",
+                    label: title || DEFAULT_FIELD_LABELS.EMAIL,
                     format: "EMAIL",
                     placeholder: "Your email address",
                     mandatory: dataField.required === true,
@@ -488,7 +510,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 const phoneField: FormTextInput = {
                     ...field,
                     name: "phone",
-                    label: "Phone",
+                    label: title || DEFAULT_FIELD_LABELS.PHONE,
                     format: "PHONE",
                     placeholder: "Your phone number we can best reach you on",
                     mandatory: dataField.required === true,
@@ -499,7 +521,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 const zipField: FormTextInput = {
                     ...field,
                     name: "zip",
-                    label: "Zip Code",
+                    label: title || DEFAULT_FIELD_LABELS.ZIP,
                     format: "ZIP_CODE",
                     placeholder: "Your zip code",
                     mandatory: dataField.required === true,
@@ -510,7 +532,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 const addressField: FormFieldTextAddressInput = {
                     ...field,
                     name: "address",
-                    label: "Address",
+                    label: title || DEFAULT_FIELD_LABELS.ADDRESS,
                     format: "ADDRESS",
                     mandatory: dataField.required === true,
                     mapsBaseUrl: "https://api.xapp.ai",
@@ -530,11 +552,12 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 if (typeof dataField.required === "boolean") {
                     requiredMessage = dataField.required;
                 }
+                messageTitle = title;
             } else if (dataField.slotName === "company" || dataField.type === "COMPANY") {
                 const companyField: FormTextInput = {
                     ...field,
                     name: "company",
-                    label: "Company",
+                    label: title || DEFAULT_FIELD_LABELS.COMPANY,
                     placeholder: "Your company name",
                     mandatory: dataField.required === true,
                     maxLength: 100,
@@ -544,7 +567,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                 const organizationField: FormTextInput = {
                     ...field,
                     name: "organization",
-                    label: "Organization",
+                    label: title || DEFAULT_FIELD_LABELS.ORGANIZATION,
                     placeholder: "Your organization name",
                     mandatory: dataField.required === true,
                     maxLength: 100,
@@ -555,7 +578,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
                     type: "CHIPS",
                     name: "selection",
                     radio: dataField.radio || false,
-                    title: dataField.title || "Select an option",
+                    title: title || DEFAULT_FIELD_LABELS.SELECTION,
                     mandatory: dataField.required || false,
                     items: [],
                 };
@@ -1066,7 +1089,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
     if (props.showFirstPageMessage !== false) {
         firstStepFields.push({
             name: "message",
-            title: MESSAGE_TITLE,
+            title: messageTitle || MESSAGE_TITLE,
             // The business's own words on what to write. Without them the description is left to
             // the channel, which can name the business ("a real person at ... reads this").
             ...(props.messageDescription && { description: props.messageDescription }),
@@ -1215,7 +1238,7 @@ export function getContactFormFallback(data: ContactCaptureData, props: FormResp
     // message
     contactOnlyFields.push({
         name: "message",
-        title: CONTACT_MESSAGE_TITLE,
+        title: messageTitle || CONTACT_MESSAGE_TITLE,
         ...(props.messageDescription && { description: props.messageDescription }),
         label: props.messageDescription || "Let us know what we can help you with.",
         rows: 3,
