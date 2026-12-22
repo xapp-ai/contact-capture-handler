@@ -444,7 +444,7 @@ export function concatenateAside(currentResponse: Response, aside: Response | un
  * Get a default response by tag.
  */
 export function getDefaultResponseByTag(contentId: string): Response {
-    const disableDefaultResponses = process.env?.DISABLE_DEFAULT_RESPONSES?.toLowerCase() === "true";
+    const disableDefaultResponses = globalThis.process?.env?.DISABLE_DEFAULT_RESPONSES?.toLowerCase() === "true";
 
     if (disableDefaultResponses) {
         return undefined;
