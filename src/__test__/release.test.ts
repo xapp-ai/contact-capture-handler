@@ -118,11 +118,9 @@ describe("release", function () {
         const notes = [
             `# [1.1.0](${REPOSITORY}/compare/v1.0.0...v1.1.0) (${today})`,
             "",
-            "",
             "### Bug Fixes",
             "",
             `* stop dropping the $& <%= name %> field ${link(12)} ${sha(fix)}`,
-            "",
             "",
             "### Features",
             "",
