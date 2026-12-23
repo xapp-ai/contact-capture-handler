@@ -1,3 +1,16 @@
+# [3.4.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.3.0...v3.4.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* a field's chat question can be read in a browser ([#799](https://github.com/xapp-ai/contact-capture-handler/issues/799)) ([7f1d80c](https://github.com/xapp-ai/contact-capture-handler/commit/7f1d80cb2301d8af439d1b5e18f3666b318463d0))
+
+
+### Features
+
+* pick one or several choices in chat, with a reply for each ([#798](https://github.com/xapp-ai/contact-capture-handler/issues/798)) ([0b8ec44](https://github.com/xapp-ai/contact-capture-handler/commit/0b8ec44e01d17f27cb4ac88db9aec4b16459c010))
+* the form and the chat ask for a field in the business's own words ([#797](https://github.com/xapp-ai/contact-capture-handler/issues/797)) ([eb02baa](https://github.com/xapp-ai/contact-capture-handler/commit/eb02baa40a87f4c34ed3f866fbd9627644ff0190))
+
 # [3.3.0](https://github.com/xapp-ai/contact-capture-handler/compare/v3.2.0...v3.3.0) (2026-12-03)
 
 
