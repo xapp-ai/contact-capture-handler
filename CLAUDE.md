@@ -74,6 +74,6 @@ GitHub Actions workflows:
 - **publish.yml**: Handles semantic release and npm publishing
 - **codeql.yml**: Security analysis
 
-Uses semantic-release for automated versioning and changelog generation.
+Uses semantic-release for automated versioning and changelog generation. `release/commit-release.js` is our own step in it: it writes `CHANGELOG.md` and pushes the release commit. `src/__test__/release.test.ts` runs a whole release against a local repository; it needs Node 26.13+, so CI skips it and publish.yml runs it.
 
 **Supported Node:** `^20.19.0 || >=22.12.0` (`engines.node`). Dropping Node 18 and 20.0–20.18 was released as a major version (`BREAKING CHANGE:` footer), because narrowing `engines` breaks consumers on those versions. Any future narrowing of `engines` must also ship as a major.
