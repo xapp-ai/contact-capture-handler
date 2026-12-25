@@ -22,7 +22,7 @@
   },
   "resolutions": {
     "xmldoc": "2.0.3",
-    "sanitize-html": "2.18.2"
+    "sanitize-html": "2.19.0"
   },
   "devDependencies": {
     "@types/chai": "5.2.3",
