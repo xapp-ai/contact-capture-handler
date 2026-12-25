@@ -1,9 +1,14 @@
 /*! Copyright (c) 2026, XAPP AI */
 import { expect } from "chai";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+import { gunzipSync } from "node:zlib";
 
 // Pins what a merge to main releases: the version each commit type earns, the notes, the
 // CHANGELOG.md entry, and the release commit and tag that reach the remote. It runs the real
@@ -153,6 +158,68 @@ describe("release", function () {
             expect(JSON.parse(git(remote, "show", "main:package.json")).version).to.equal(version);
             expect(git(remote, "tag", "--list")).to.contain(`v${version}`);
         });
+    });
+
+    // The upload is the one thing Node does in publish.yml that a consumer receives: npm packs,
+    // compresses, hashes and sends the tarball on the Node version pinned there.
+    it("uploads an intact tarball of the new version to the registry", async () => {
+        const uploads: Array<{ url: string; auth: string; body: string }> = [];
+        const registry = createServer((req, res) => {
+            const chunks: Buffer[] = [];
+            req.on("data", (chunk) => chunks.push(chunk));
+            req.on("end", () => {
+                if (req.method === "PUT") {
+                    uploads.push({ url: req.url, auth: req.headers.authorization, body: Buffer.concat(chunks).toString("utf8") });
+                }
+                res.writeHead(req.method === "PUT" ? 201 : 404, { "Content-Type": "application/json" });
+                res.end("{}");
+            });
+        });
+        await new Promise<void>((done) => registry.listen(0, "127.0.0.1", done));
+
+        try {
+            const url = `http://127.0.0.1:${(registry.address() as AddressInfo).port}/`;
+            const config = JSON.parse(readFileSync(join(work, ".releaserc.json"), "utf8"));
+            config.plugins = (config.plugins as PluginEntry[]).map((entry) =>
+                nameOf(entry) === "@semantic-release/npm" ? nameOf(entry) : entry
+            );
+            writeFileSync(join(work, ".releaserc.json"), JSON.stringify(config));
+            const pkg = JSON.parse(readFileSync(join(work, "package.json"), "utf8"));
+            writeFileSync(
+                join(work, "package.json"),
+                JSON.stringify({ ...pkg, files: ["lib"], publishConfig: { access: "public", registry: url } }, null, 2)
+            );
+            git(work, "add", ".");
+            git(work, "commit", "-m", "chore: publish to the local registry");
+            // Not committed, as in publish.yml, and larger than one stream chunk.
+            const built = "// Café 灯笼 😀\n".repeat(20000);
+            mkdirSync(join(work, "lib"));
+            writeFileSync(join(work, "lib/index.js"), built);
+            commit("a.txt", "fix: one thing");
+            git(work, "push", REPOSITORY, "HEAD:main");
+
+            // Not execFileSync: the registry answers from this process.
+            const cli = join(ROOT, "node_modules/semantic-release/bin/semantic-release.js");
+            await promisify(execFile)(process.execPath, [cli, "--no-ci"], { cwd: work, env: { ...env, NPM_TOKEN: "test-token" } });
+
+            expect(uploads).to.have.length(1);
+            expect(uploads[0].url).to.equal("/@xapp%2frelease-test");
+            expect(uploads[0].auth).to.equal("Bearer test-token");
+
+            const body = JSON.parse(uploads[0].body);
+            expect(body["dist-tags"]).to.deep.equal({ latest: "1.0.1" });
+            const attachment = body._attachments["@xapp/release-test-1.0.1.tgz"];
+            const tarball = Buffer.from(attachment.data, "base64");
+            expect(tarball).to.have.length(attachment.length);
+            expect(body.versions["1.0.1"].dist.integrity).to.equal(`sha512-${createHash("sha512").update(tarball).digest("base64")}`);
+
+            const tar = gunzipSync(tarball);
+            expect(tar.includes(built)).to.equal(true);
+            expect(tar.includes("package/package.json")).to.equal(true);
+            expect(tar.includes("package/a.txt")).to.equal(false);
+        } finally {
+            await new Promise<void>((done) => registry.close(() => done()));
+        }
     });
 
     it("releases nothing for commits that change nothing for a consumer", () => {
