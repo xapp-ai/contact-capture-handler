@@ -3671,12 +3671,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"launder@npm:^1.7.2":
-  version: 1.7.2
-  resolution: "launder@npm:1.7.2"
+"launder@npm:^1.7.3":
+  version: 1.7.3
+  resolution: "launder@npm:1.7.3"
   dependencies:
     dayjs: ^1.11.23
-  checksum: 4822c9b511faa2e5617ac9555866435b82aa8ff13e6ccf60c57138e45561f6d788b713c3be75401ad99fea572ccd0a891aeb2b0aed3c284af4c62d6fc20590a5
+  checksum: 3050877c411428a16bec21114bb0b388de81d61939338bd4b09bb8e05445727eb05063b5a57f0e4d448a65f7c39cac519a89801f7f8f063c7f994cdac84f76ce
   languageName: node
   linkType: hard
 
@@ -4814,13 +4814,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"parse-srcset@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "parse-srcset@npm:1.0.2"
-  checksum: 3a0380380c6082021fcce982f0b89fb8a493ce9dfd7d308e5e6d855201e80db8b90438649b31fdd82a3d6089a8ca17dccddaa2b730a718389af4c037b8539ebf
-  languageName: node
-  linkType: hard
-
 "parse5-htmlparser2-tree-adapter@npm:^6.0.0":
   version: 6.0.1
   resolution: "parse5-htmlparser2-tree-adapter@npm:6.0.1"
@@ -5289,17 +5282,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sanitize-html@npm:2.18.2":
-  version: 2.18.2
-  resolution: "sanitize-html@npm:2.18.2"
+"sanitize-html@npm:2.19.0":
+  version: 2.19.0
+  resolution: "sanitize-html@npm:2.19.0"
   dependencies:
     escape-string-regexp: ^4.0.0
     htmlparser2: ^12.0.0
     is-plain-object: ^5.1.0
-    launder: ^1.7.2
-    parse-srcset: ^1.0.2
+    launder: ^1.7.3
     postcss: ^8.5.27
-  checksum: f78f4d0bc0d52b73ecb3545d2e13eaf4db158f642de899134dcb0b49fb4b767f6a9472707c45d6c83a66304a008da2af2ae084f407720c6e0ef8adbcbef7cde7
+  checksum: 36abc7fad8879fa611a082667a731ef1297e7490411c988a735bd4c241e2cf653f0e389dc7ff42e349335cc2e2bbb8af08dd56131be7728240ae30596a3946a5
   languageName: node
   linkType: hard
 
