@@ -1407,7 +1407,7 @@ __metadata:
     "@xapp/config": 0.3.0
     "@xapp/question-answering-handler": 2.5.22
     chai: 4.5.0
-    conventional-changelog-conventionalcommits: 10.4.2
+    conventional-changelog-conventionalcommits: 10.4.3
     dotenv: 18.0.10
     eslint: 8.57.1
     eslint-plugin-notice: 1.0.0
@@ -2085,12 +2085,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"conventional-changelog-conventionalcommits@npm:10.4.2":
-  version: 10.4.2
-  resolution: "conventional-changelog-conventionalcommits@npm:10.4.2"
+"conventional-changelog-conventionalcommits@npm:10.4.3":
+  version: 10.4.3
+  resolution: "conventional-changelog-conventionalcommits@npm:10.4.3"
   dependencies:
     "@conventional-changelog/template": ^1.4.2
-  checksum: fe3fd1222f08c7a9fce30a0ede2448e46d0be66982469f84a05ff8fa8aec74fdd68799effa5ba58dbc8c439e309707eeae57a5ae57d3a73dd41ffbd262d69f20
+  checksum: f4cee47bdeaa1c3a58692d4c5d276539c389a398d9ffebc053b26c90b9f59ad08fe195d15ad7181933600336f6ed4d76dd6c375a9f320096f46a974510919134
   languageName: node
   linkType: hard
 
