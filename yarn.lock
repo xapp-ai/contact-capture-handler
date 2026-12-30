@@ -1417,14 +1417,14 @@ __metadata:
     sinon: 19.0.2
     sinon-chai: 3.7.0
     stentor-constants: 1.74.13
-    stentor-context: 1.74.26
-    stentor-handler: 1.74.26
-    stentor-logger: 1.74.22
+    stentor-context: 1.74.27
+    stentor-handler: 1.74.27
+    stentor-logger: 1.74.23
     stentor-models: 1.87.0
-    stentor-request: 1.74.22
-    stentor-response: 1.74.26
+    stentor-request: 1.74.23
+    stentor-response: 1.74.27
     stentor-service-fetch: 1.74.13
-    stentor-utils: 1.78.2
+    stentor-utils: 1.78.3
     ts-node: 10.9.2
     typescript: 5.9.3
   peerDependencies:
@@ -3146,10 +3146,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html-entities@npm:2.6.0":
-  version: 2.6.0
-  resolution: "html-entities@npm:2.6.0"
-  checksum: 720643f7954019c80911430a7df2728524c07080edfe812610bfc5d8191cd772b470bee0ee151bf7426679314ae53cf28a1c845d702123714e625a8565b26567
+"html-entities@npm:2.6.1":
+  version: 2.6.1
+  resolution: "html-entities@npm:2.6.1"
+  checksum: 1f756cf3647d5eccd3a7bf7ce3d57e1ff84e87da206f123662d5a3e62604951fc30fab528791e7741d54934771d52979c2045d529d34f5c885c062f4f9cde5f1
   languageName: node
   linkType: hard
 
@@ -5544,19 +5544,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-conditional@npm:1.74.22":
-  version: 1.74.22
-  resolution: "stentor-conditional@npm:1.74.22"
+"stentor-conditional@npm:1.74.23":
+  version: 1.74.23
+  resolution: "stentor-conditional@npm:1.74.23"
   dependencies:
-    stentor-logger: 1.74.22
-    stentor-utils: 1.78.2
+    stentor-logger: 1.74.23
+    stentor-utils: 1.78.3
     vm2: 3.12.2
   peerDependencies:
     stentor-models: 1.x
   dependenciesMeta:
     vm2:
       optional: true
-  checksum: fcbf34088f319262e80dba8088b0326774bc23ee26e48a83ff55b85ce203ae85432eff1863d684935403c440dcfdc3c0c694a9ca980ac3ec60218e784703bced
+  checksum: 1f7455b842825305903775147b34b9ec926bbeb453a8977c94d401bc29f4f01cb8f762f4e9c7932d8005b68bcdb468e63d51e36b116c7e4a713f65ca331ba9d9
   languageName: node
   linkType: hard
 
@@ -5569,37 +5569,37 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-context@npm:1.74.26":
-  version: 1.74.26
-  resolution: "stentor-context@npm:1.74.26"
+"stentor-context@npm:1.74.27":
+  version: 1.74.27
+  resolution: "stentor-context@npm:1.74.27"
   dependencies:
     "@xapp/patterns": 2.0.3
     stentor-constants: 1.74.13
-    stentor-response: 1.74.26
-    stentor-storage: 1.74.22
+    stentor-response: 1.74.27
+    stentor-storage: 1.74.23
   peerDependencies:
     stentor-models: 1.x
-  checksum: f1c54d2c860cc267c4248a68a3f08728cdffd5135b88d8d0418357ff3f8b7add3ec4cf29b11e15c5deaede267b55711a2afd351057b47d6fdd9eef1d1d685d04
+  checksum: c1576140bb9298dd5890ff115da3ce24287fc9e9bdf2006d697a32a13920617c189bc6c68315baf27ec7a11a66831ef5139a0df3b10e6a244184a573655fc352
   languageName: node
   linkType: hard
 
-"stentor-determiner@npm:1.74.26":
-  version: 1.74.26
-  resolution: "stentor-determiner@npm:1.74.26"
+"stentor-determiner@npm:1.74.27":
+  version: 1.74.27
+  resolution: "stentor-determiner@npm:1.74.27"
   dependencies:
     jsonpath-plus: 11.3.0
-    stentor-conditional: 1.74.22
+    stentor-conditional: 1.74.23
     stentor-constants: 1.74.13
     stentor-guards: 1.74.13
-    stentor-interaction-model: 1.74.22
-    stentor-logger: 1.74.22
-    stentor-request: 1.74.22
-    stentor-storage: 1.74.22
-    stentor-time: 1.74.26
-    stentor-utils: 1.78.2
+    stentor-interaction-model: 1.74.23
+    stentor-logger: 1.74.23
+    stentor-request: 1.74.23
+    stentor-storage: 1.74.23
+    stentor-time: 1.74.27
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: 94228b2287ea2f3656d8d0e9e87c7379606ea601d34315f2f6637871ee5fdfb6b48191f52f859a4bb09a3752e3517c64936eb60fbcf43593d2e34e792833e565
+  checksum: ec687912d2a8094b531aedb2219b79077892b33b1c67322c7a3d543a662d8733ac44f15c22332d97742df7c05a164c1c44e5a5267a6c27c4b2f43a688ea99e73
   languageName: node
   linkType: hard
 
@@ -5614,24 +5614,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-handler@npm:1.74.26":
-  version: 1.74.26
-  resolution: "stentor-handler@npm:1.74.26"
+"stentor-handler@npm:1.74.27":
+  version: 1.74.27
+  resolution: "stentor-handler@npm:1.74.27"
   dependencies:
     "@xapp/patterns": 2.0.3
     stentor-constants: 1.74.13
-    stentor-context: 1.74.26
-    stentor-determiner: 1.74.26
+    stentor-context: 1.74.27
+    stentor-determiner: 1.74.27
     stentor-guards: 1.74.13
     stentor-history: 1.74.13
-    stentor-interaction-model: 1.74.22
-    stentor-logger: 1.74.22
-    stentor-response: 1.74.26
-    stentor-storage: 1.74.22
-    stentor-utils: 1.78.2
+    stentor-interaction-model: 1.74.23
+    stentor-logger: 1.74.23
+    stentor-response: 1.74.27
+    stentor-storage: 1.74.23
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: 9de8134a520e4ba5155c3ae1414c0b407b4ef4b54bf4b8ba4c76ad68be303e2861ea69ca037f9ec566f8168f42a64c01882ce8cef243c183bd1a4df23ab253c8
+  checksum: 3d59560a0bab2ca7a02610ee68f5b3ebf49718722d5647ae15357040c24eb3cf11b2f836a2911be9ff968b0ab0965da7436164b8e8e9519dcf74d2d98bd89921
   languageName: node
   linkType: hard
 
@@ -5644,36 +5644,36 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-interaction-model@npm:1.74.22":
-  version: 1.74.22
-  resolution: "stentor-interaction-model@npm:1.74.22"
+"stentor-interaction-model@npm:1.74.23":
+  version: 1.74.23
+  resolution: "stentor-interaction-model@npm:1.74.23"
   dependencies:
     stentor-constants: 1.74.13
-    stentor-locales: 1.74.22
-    stentor-logger: 1.74.22
-    stentor-utils: 1.78.2
+    stentor-locales: 1.74.23
+    stentor-logger: 1.74.23
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: c7064e3d97c0d72c50a93cee376f2c0c21286496b5c2703c38f0f2cfa23565a30f6d4570dbafc6c39e4aadf05a072f11461cd92b5eb4b8d3c0141194b73c695f
+  checksum: fdf28b75e2358f8571308b19c82477e220082dada5248428248ad58e90445d3546cc353cd9dcdbd33f69b680216e6822ea520c138e51aef73195158a0826ee1f
   languageName: node
   linkType: hard
 
-"stentor-locales@npm:1.74.22":
-  version: 1.74.22
-  resolution: "stentor-locales@npm:1.74.22"
+"stentor-locales@npm:1.74.23":
+  version: 1.74.23
+  resolution: "stentor-locales@npm:1.74.23"
   dependencies:
-    stentor-utils: 1.78.2
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: f25199581b41f83a5d0f0fc9414c6ffca92ec999a28c305e2472aff01d3f4f409773bf8ca2111d6798e790bbfbaf2f9150aea3d2ba88e237b6ddc29c54d3479f
+  checksum: 18756b65bf169e0d075359dfe5f1ee390a195d9ff0e1028a41342056479bddb837f5f9a8302a7bf42bcc40752bb5f1890154b04583d1ec1eb1da2bec252c42c6
   languageName: node
   linkType: hard
 
-"stentor-logger@npm:1.74.22":
-  version: 1.74.22
-  resolution: "stentor-logger@npm:1.74.22"
+"stentor-logger@npm:1.74.23":
+  version: 1.74.23
+  resolution: "stentor-logger@npm:1.74.23"
   dependencies:
-    stentor-utils: 1.78.2
+    stentor-utils: 1.78.3
   peerDependencies:
     logform: ">=1.0.0"
     winston: ">=3.0.0"
@@ -5682,19 +5682,19 @@ __metadata:
       optional: true
     winston:
       optional: true
-  checksum: 7e489a7a40bcc58585c40d12746ae0df584abd289d7c865fe4d0d8bbfd07f909bffd07358df150f853d016991719043964ef75ad51e2b5008ea845931467e322
+  checksum: 722ec7950baf5bcb07f84811395f437e6bcb65adc9485d49cece4ba0565e17f76d3851b3cdf782cf3e04943eb926104c9ffef816b87d6bd8707a3b1775c7c26e
   languageName: node
   linkType: hard
 
-"stentor-media@npm:1.74.26":
-  version: 1.74.26
-  resolution: "stentor-media@npm:1.74.26"
+"stentor-media@npm:1.74.27":
+  version: 1.74.27
+  resolution: "stentor-media@npm:1.74.27"
   dependencies:
     stentor-guards: 1.74.13
-    stentor-time: 1.74.26
+    stentor-time: 1.74.27
   peerDependencies:
     stentor-models: 1.x
-  checksum: b95003d8eb24653ead23eaf05b54367f503efa86e3eeb025c46652c2c6aba46a84ba539cf2764d272ca709e24d57f24d50f8dfb1d8417f97f933647237b45b63
+  checksum: 30682cc09bb018290f573a8f8a127f8c2f8726e9d04d8d037df3221486951824ecb65cc738e313047a8f6aa1d4e8555fe6c98745524197ff293ecca8547c8156
   languageName: node
   linkType: hard
 
@@ -5707,35 +5707,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-request@npm:1.74.22":
-  version: 1.74.22
-  resolution: "stentor-request@npm:1.74.22"
+"stentor-request@npm:1.74.23":
+  version: 1.74.23
+  resolution: "stentor-request@npm:1.74.23"
   dependencies:
     "@xapp/patterns": 2.0.3
     stentor-constants: 1.74.13
     stentor-guards: 1.74.13
-    stentor-interaction-model: 1.74.22
-    stentor-utils: 1.78.2
+    stentor-interaction-model: 1.74.23
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: a7f5c4395ca352e599f24ca6286ec4c7f06e5ffa20a1ecbb055fc79cd233fc7a3bd005721c36cb5f04c3f1d316b10fb396e301d5314684cf4c8e597495dbc531
+  checksum: d10b4fdae3b93de9dffeba79d4838f525730d862d87806fab24d471d3996db79d0c8ce4dc6e884040fc053ff950a4a7011c88442d1976e6a3634a0fef22e730d
   languageName: node
   linkType: hard
 
-"stentor-response@npm:1.74.26":
-  version: 1.74.26
-  resolution: "stentor-response@npm:1.74.26"
+"stentor-response@npm:1.74.27":
+  version: 1.74.27
+  resolution: "stentor-response@npm:1.74.27"
   dependencies:
     stentor-constants: 1.74.13
-    stentor-determiner: 1.74.26
+    stentor-determiner: 1.74.27
     stentor-guards: 1.74.13
-    stentor-locales: 1.74.22
-    stentor-logger: 1.74.22
-    stentor-media: 1.74.26
-    stentor-utils: 1.78.2
+    stentor-locales: 1.74.23
+    stentor-logger: 1.74.23
+    stentor-media: 1.74.27
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: 3818550ef4af15bda18c3863ba1ec6d49b3c40756ea1b0f13b34c3b4df1d00c625b3f1c7aadedf7c85f69370d062ed4162ebe4cac5d8d6cef27cf6ab29cae8d1
+  checksum: 345c11040fd7eae70f528931a275cba40d822a130d1de2d31cfba255666a5456291d25f5f51df36d2d99a6b3bdeaadec99ab1db828d23216521d9f699a5233cd
   languageName: node
   linkType: hard
 
@@ -5748,50 +5748,50 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stentor-storage@npm:1.74.22":
-  version: 1.74.22
-  resolution: "stentor-storage@npm:1.74.22"
+"stentor-storage@npm:1.74.23":
+  version: 1.74.23
+  resolution: "stentor-storage@npm:1.74.23"
   dependencies:
     jsonpath-plus: 11.3.0
-    stentor-utils: 1.78.2
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: 9fce0d2b98d3634378081b96c1fab3c73105199acccfb2e515a9a1aceb3898ca2985448b9653fe3e3e1a218aa0ccb23272ccabdf28a8bdad6fc69f873500391b
+  checksum: 23f51827b87a3d083a045b95c1f0cf1e2064fb9791a16d0b45a5573068aba648b96dc593d50ce023dc39f600205d21c420cbcc8da09160ec39ec1b536deec17c
   languageName: node
   linkType: hard
 
-"stentor-time@npm:1.74.26":
-  version: 1.74.26
-  resolution: "stentor-time@npm:1.74.26"
+"stentor-time@npm:1.74.27":
+  version: 1.74.27
+  resolution: "stentor-time@npm:1.74.27"
   dependencies:
     "@types/luxon": 3.7.6
     luxon: 3.7.2
     stentor-guards: 1.74.13
-    stentor-logger: 1.74.22
-    stentor-utils: 1.78.2
+    stentor-logger: 1.74.23
+    stentor-utils: 1.78.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: 79c3705b7ecd2bf764f38991f2b5e1d66f0783a3ddb055e5883baaa1b36fc2039a621496d43133ce04ed3090bf97fcecf02de0b557d579b860f89ca9a1c0473c
+  checksum: 7cf59964b51d1460d475cb5041b46f9f3b64cc6dc0cc8e16ea90997c87ef542ae33a717fa1ff8ab77e5671e6722165a2997b2ae116855453cc61b4bc993aade0
   languageName: node
   linkType: hard
 
-"stentor-utils@npm:1.78.2":
-  version: 1.78.2
-  resolution: "stentor-utils@npm:1.78.2"
+"stentor-utils@npm:1.78.3":
+  version: 1.78.3
+  resolution: "stentor-utils@npm:1.78.3"
   dependencies:
     blueimp-md5: 2.19.0
     fuse.js: 7.4.2
-    html-entities: 2.6.0
+    html-entities: 2.6.1
     jsonpath-plus: 11.3.0
     marked: 12.0.2
     marked-xhtml: 1.0.15
-    sanitize-html: 2.18.2
+    sanitize-html: 2.19.0
     stentor-constants: 1.74.13
     stentor-guards: 1.74.13
     xmldoc: 2.0.3
   peerDependencies:
     stentor-models: 1.x
-  checksum: bc4d634cb4995bed58c7ae917810f27951eb92312990bf19d406fbd61353aa7ef73398488cf6f79031976e134ef84d0750c1a3378895e4acfd386a427a946481
+  checksum: 93c30baa5bf7c6d42e9a67b0275c6ecbc3c8e79c8230c125252a3e69aba4d8a0c46991ee812bd4b8437ba8cd6b26cc8541151e5e8e90ba4231f0f1c434f7e1f0
   languageName: node
   linkType: hard
 
